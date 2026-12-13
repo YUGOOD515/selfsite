@@ -1,5 +1,7 @@
-// One camera move, one horizontal position in folds. The dialog only captures input:
-// the live ribbon underneath is also the object that comes forward and returns.
+import { createRoll } from './roll.js';
+
+// The dialog captures input. The projected ribbon moves from its original
+// six folds onto one cylinder and returns to the same outline on close.
 const { abs, exp, min, max, round, sin, PI } = Math;
 const mix = (a, b, t) => a + (b - a) * t;
 const clamp = (x, lo = 0, hi = 1) => min(hi, max(lo, x));
@@ -12,9 +14,9 @@ export function createProof({ motion, repaint, title, requestPrint }) {
   const surface = dialog.querySelector('.proof-body');
   const label = dialog.querySelector('.proof-count');
   const chrome = document.documentElement.style;
-  const pink = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
   const prints = new Map();
   const pending = new Set();
+  let roll;
   let focus = 0,
     target = 0,
     speed = 0,
@@ -23,9 +25,7 @@ export function createProof({ motion, repaint, title, requestPrint }) {
     drag = null;
   let page = -1,
     lastLabel = -1,
-    pitch = 1,
-    unit = 1,
-    origin = 0;
+    pitch = 1;
   let hit = [];
   let lastWheel = -Infinity,
     wheelDelta = 0,
@@ -72,9 +72,10 @@ export function createProof({ motion, repaint, title, requestPrint }) {
 
   function open(index, fold) {
     if (dialog.open) return;
+    if (roll === undefined) roll = createRoll(document.querySelector('#paper'), repaint);
     page = index;
     closing = false;
-    focus = target = origin = fold;
+    focus = target = fold;
     speed = 0;
     lastLabel = -1;
     approach = motion.matches ? 1 : 0;
@@ -91,6 +92,7 @@ export function createProof({ motion, repaint, title, requestPrint }) {
   }
   function reset() {
     if (dialog.open) return;
+    roll?.clear();
     release();
     chrome.removeProperty('--scene');
     dialog.style.removeProperty('--controls');
@@ -106,7 +108,7 @@ export function createProof({ motion, repaint, title, requestPrint }) {
     release();
     closing = true;
     target = round(focus);
-    origin = wrap(target);
+    const origin = wrap(target);
     focus += origin - target;
     target = origin;
     speed = 0;
@@ -219,6 +221,7 @@ export function createProof({ motion, repaint, title, requestPrint }) {
     if (!dialog.open) return false;
     approach = motion.matches ? (closing ? 0 : 1) : clamp(approach + dt * (closing ? -1 / 0.62 : 1 / 0.78));
     if (closing && !approach) {
+      roll?.clear();
       dialog.close();
       chrome.removeProperty('--scene');
       return false;
@@ -245,159 +248,162 @@ export function createProof({ motion, repaint, title, requestPrint }) {
     return closing || approach < 1 || (!drag && focus !== target);
   }
   function draw({ ctx, shade, w, h, ratio, topEdge, axis, base, foldWidth }) {
-    // A common row of hinges keeps both the paper and its perforations continuous.
-    // The active face is exactly flat (1 : 1.3). Wings turn away from the reader.
     const t = smooth(approach);
     const lift = sin(t * PI);
-    unit = min(w * 0.79, h * 0.539, (h - 112) / 1.3);
-    unit = max(1, unit);
-    const reach = clamp(((w * 0.94) / unit - 1) / 2, 0.1, 0.98);
-    pitch = unit * (0.5 + 0.5 * reach * Math.tanh(0.96 / reach));
-    const moving = abs(focus - round(focus));
-    const surge = motion.matches ? 0 : sin(PI * moving) ** 2;
-    const scale = unit * (1 - 0.018 * surge);
-    const center = h * 0.495;
-    const dx = axis[0] * (1 - t),
-      dy = mix(axis[1], scale * 1.3, t);
-    const baseIndex = Math.round((focus - origin) / 6) * 6;
-    function hinge(i) {
-      const distance = i - 0.5 - focus,
-        r = max(0, abs(distance) - 0.5);
-      const far = Math.tanh((r * 0.96) / reach);
-      const x = r ? Math.sign(distance) * (0.5 + reach * far) : distance;
-      const y = far * (0.018 + 0.112 * sin((r - 0.5) * PI)) * min(1, reach * 2) * clamp(2.55 - r);
-      const wave = surge * (0.054 * sin((i - 0.5) * 1.48 - focus * 4.62) - 0.008);
-      const src = topEdge[clamp(i - baseIndex, 0, 6)];
+    const unit = max(1, min(w * 0.79, h * 0.55, (h - 112) / 1.3));
+    const cx = w * 0.5,
+      cy = h * 0.505;
+    // Arc length is measured in prints. Keep the cylinder still and move the
+    // texture around it. The camera only sees as far as the two tangents.
+    const lens = 1.15;
+    const half = min(w * 0.494, unit * 1.52);
+    const radius = (half / unit) * Math.sqrt(1 + 2 * lens);
+    const horizon = Math.acos(lens / (1 + lens));
+    const extent = radius * horizon;
+    const skew = axis[0] * (1 - t);
+    const rise = lift * unit * 0.062;
+    const first = Math.floor(focus + 0.5 - extent);
+    const last = Math.ceil(focus + 0.5 + extent);
+    const lo = t === 1 ? first : min(first, 0);
+    const hi = t === 1 ? last : max(last, 6);
+    const moving = approach !== 1 || drag || speed || focus !== target;
+    function project(i, u) {
+      const angle = clamp((i + u - 0.5 - focus) / radius, -horizon, horizon);
+      const perspective = 1 / (1 + lens * (1 - Math.cos(angle)));
+      const x = cx + unit * radius * sin(angle) * perspective;
+      const y = cy - unit * (0.65 * perspective + 0.19 * (1 - perspective));
+      const height = 1.3 * unit * perspective;
+      if (t === 1) return { x, y, height };
+      // Match the original six folds throughout the approach. Wraparound
+      // prints emerge from the two ends instead of appearing all at once.
+      const left = topEdge[clamp(i, 0, 6)];
+      const right = topEdge[clamp(i + 1, 0, 6)];
       return {
-        x: mix(src[0], w * 0.5 + x * scale, t),
-        y: mix(src[1], center + scale * (y + wave - 0.65), t) - lift * unit * 0.084,
+        x: mix(mix(left[0], right[0], u), x, t),
+        y: mix(mix(left[1], right[1], u), y, t) - rise,
+        height: mix(axis[1], height, t),
       };
     }
-    const lo = min(baseIndex, Math.floor(focus) - 3),
-      hi = max(baseIndex + 6, Math.ceil(focus) + 4);
-    const nodes = [];
-    for (let i = lo; i <= hi; i++) nodes.push(hinge(i));
+    pitch = unit * 0.96;
+    ctx.resetTransform();
+    ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    ctx.imageSmoothingQuality = moving ? 'low' : 'medium';
+    hit = [];
+    const contour = [];
+    // Each thin vertical sample includes both perforations, the artwork and
+    // all the type. Adjacent samples share their projected boundary.
+    const gpu = roll?.begin(w, h, half, t, mix(axis[1], 1.3 * unit, t));
+    const pieces = gpu ? 64 : moving ? 35 : 160;
+    const vertices = gpu && new Float32Array((pieces + 1) * 10);
+    for (let i = lo; i < hi; i++) {
+      const k = wrap(i);
+      const hiRes = gpu || !moving ? prints.get(k) : null;
+      const art = hiRes || base;
+      const sw = hiRes ? art.width : foldWidth;
+      const start = hiRes ? 0 : k * sw;
+      let p = project(i, 0);
+      function sample(j, point) {
+        const u = (start + (j * sw) / pieces) / art.width;
+        const { x, y, height } = point;
+        vertices.set([x, y, u, 0, height, x + skew, y + height, u, 1, height], j * 10);
+      }
+      if (gpu) sample(0, p);
+      let x = Math.round(p.x * ratio);
+      for (let j = 1; j <= pieces; j++) {
+        const q = project(i, j / pieces);
+        if (gpu) sample(j, q);
+        const end = Math.round(q.x * ratio);
+        if (end > x) {
+          if (!(j % 5) || j === 1 || j === pieces) contour.push(p);
+          const top = (p.y + q.y) * 0.5;
+          const height = (p.height + q.height) * 0.5;
+          const slope = (q.y - p.y + (q.height - p.height) * 0.5) * ratio;
+          const span = end - x;
+          if (!gpu) {
+            ctx.setTransform(span, slope, skew * ratio, height * ratio, x, top * ratio - slope * 0.5);
+            ctx.drawImage(
+              art,
+              start + ((j - 1) * sw) / pieces,
+              0,
+              sw / pieces,
+              art.height,
+              0,
+              0,
+              1 + (skew ? 0.8 / span : 0),
+              1
+            );
+          }
+          hit.push({ index: i, left: p.x, right: q.x, top, bottom: top + height });
+        }
+        x = end;
+        p = q;
+      }
+      contour.push(p);
+      if (gpu) roll.draw(art, vertices);
+    }
+    ctx.resetTransform();
+    // Shade the continuous surface, never individual prints. Both masks are
+    // clipped by the paper alpha, including the holes along the two edges.
+    function across(context, factor, stops) {
+      const gradient = context.createLinearGradient((cx - half) * factor, 0, (cx + half) * factor, 0);
+      for (const [distance, alpha] of stops) {
+        const color = 'rgba(28,18,26,' + alpha + ')';
+        gradient.addColorStop((1 - distance) / 2, color);
+        gradient.addColorStop((1 + distance) / 2, color);
+      }
+      return gradient;
+    }
+    const fade = [
+      [0, 1],
+      [0.49, 1],
+      [0.63, 0.96],
+      [0.76, 0.78],
+      [0.88, 0.4],
+      [0.96, 0.07],
+      [1, 0],
+    ];
+    function soften(context, factor) {
+      context.globalCompositeOperation = 'destination-in';
+      context.globalAlpha = 1;
+      context.fillStyle = across(
+        context,
+        factor,
+        fade.map(([x, a]) => [x, mix(1, a, t)])
+      );
+      context.fillRect(0, 0, context.canvas.width, context.canvas.height);
+      context.globalCompositeOperation = 'source-over';
+    }
+    if (!gpu) {
+      ctx.globalCompositeOperation = 'source-atop';
+      ctx.globalAlpha = t;
+      ctx.fillStyle = across(ctx, ratio, [
+        [0, 0],
+        [0.24, 0.008],
+        [0.5, 0.054],
+        [0.72, 0.15],
+        [0.9, 0.32],
+        [1, 0.42],
+      ]);
+      ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+      soften(ctx, ratio);
+    }
+    shade.resetTransform();
+    shade.clearRect(0, 0, shade.canvas.width, shade.canvas.height);
     shade.setTransform(0.15, 0, 0, 0.15, 0, 0);
-    shade.clearRect(0, 0, w, h);
-    shade.filter = 'blur(' + clamp(0.005 * unit, 1.1, 5) + 'px)';
+    shade.filter = 'blur(' + clamp(0.008 * unit, 1.2, 6) + 'px)';
     shade.beginPath();
-    const drop = unit * (0.042 + 0.055 * lift + 0.016 * surge);
-    for (const p of nodes) shade.lineTo(p.x, p.y + drop);
-    for (let i = nodes.length - 1; i >= 0; i--) shade.lineTo(nodes[i].x + dx, nodes[i].y + dy + drop);
+    const drop = unit * (0.045 + 0.055 * lift);
+    for (const p of contour) shade.lineTo(p.x, p.y + drop);
+    for (let j = contour.length - 1; j >= 0; j--) {
+      const p = contour[j];
+      shade.lineTo(p.x + skew, p.y + p.height + drop);
+    }
     shade.closePath();
     shade.fillStyle = '#231621';
     shade.fill();
-
-    ctx.resetTransform();
-    ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-    ctx.imageSmoothingQuality = approach === 1 && !moving ? 'medium' : 'low';
-    hit = [];
-    for (let i = lo; i < hi; i++) {
-      const p = nodes[i - lo],
-        q = nodes[i - lo + 1];
-      const span = q.x - p.x;
-      const k = wrap(i);
-      if (span < 1.5) continue;
-      const offset = abs(i - focus);
-      const depth = smooth(clamp(offset));
-      const hiRes = prints.get(k);
-      const art = hiRes || base;
-      const sw = hiRes ? art.width : foldWidth,
-        sh = art.height,
-        start = hiRes ? 0 : k * sw;
-      hit.push({ index: i, left: p.x, right: q.x, top: min(p.y, q.y), bottom: max(p.y, q.y) + dy });
-      // Project the perforated stock. On the reading plane, fit the ink with a
-      // single scale, including mid-drag. A folding wing never squeezes the text.
-      ctx.setTransform(
-        (span * ratio) / sw,
-        ((q.y - p.y) * ratio) / sw,
-        (dx * ratio) / sh,
-        (dy * ratio) / sh,
-        p.x * ratio,
-        p.y * ratio
-      );
-      const overlap = min(sw * 0.04, sw / (span * ratio));
-      const flat = smooth(clamp((t - 0.38) / 0.62));
-      // Subdivide the perforated margins along a travelling parabolic bend.
-      // Both ends meet the next hinge exactly. The type is painted separately.
-      const bend = sh * t * surge * 0.018 * sin(i * 1.48 - focus * 4.62) * clamp(span / scale);
-      const pieces = abs(bend) > 0.45 ? 10 : 1;
-      for (let j = 0; j < pieces; j++) {
-        const u = j / pieces,
-          v = (j + 1) / pieces;
-        const y = 4 * bend * u * (1 - u),
-          endY = 4 * bend * v * (1 - v);
-        ctx.save();
-        ctx.transform(1, ((endY - y) * pieces) / sw, 0, 1, sw * u, y);
-        for (const edge of [0, 0.94]) {
-          ctx.drawImage(
-            art,
-            start + sw * u,
-            edge * sh,
-            sw / pieces,
-            0.06 * sh,
-            0,
-            edge * sh,
-            sw / pieces + overlap,
-            0.06 * sh
-          );
-        }
-        ctx.restore();
-      }
-      ctx.beginPath();
-      ctx.moveTo(0, 0.057 * sh);
-      ctx.quadraticCurveTo(sw / 2, 0.057 * sh + 2 * bend, sw + overlap, 0.057 * sh);
-      ctx.lineTo(sw + overlap, 0.943 * sh);
-      ctx.quadraticCurveTo(sw / 2, 0.943 * sh + 2 * bend, 0, 0.943 * sh);
-      ctx.closePath();
-      ctx.fillStyle = k === 1 || k === 4 ? pink : '#fff';
-      ctx.fill();
-      ctx.save();
-      const fit = max(0, min(span, (dy - abs(p.y - q.y) * 1.15) / 1.3)) * (1 - (abs(bend) / sh) * 1.52);
-      const midX = (p.x + q.x + dx) * 0.5,
-        midY = (p.y + q.y + dy) * 0.5 + ((bend * dy) / sh) * 0.4;
-      const border = 0.064;
-      const vx = mix(span, fit, flat),
-        vy = (q.y - p.y) * (1 - flat);
-      const ux = dx * (1 - flat),
-        uy = mix(dy, fit * 1.3, flat);
-      ctx.globalAlpha = mix(1, smooth(clamp((fit / scale - 0.16) / 0.24)), flat);
-      ctx.setTransform(
-        (ratio * vx) / sw,
-        (ratio * vy) / sw,
-        (ratio * ux) / sh,
-        (ratio * uy) / sh,
-        ratio * (midX - (vx + ux) / 2),
-        ratio * (midY - (vy + uy) / 2)
-      );
-      ctx.drawImage(
-        art,
-        start,
-        sh * border,
-        sw,
-        sh * (1 - 2 * border),
-        0,
-        sh * border,
-        sw,
-        sh * (1 - 2 * border)
-      );
-      ctx.restore();
-      const edge = i < focus ? sw : 0;
-      const shadeAmount = depth * t;
-      if (shadeAmount > 0.001 || t < 1) {
-        const g = ctx.createLinearGradient(edge, 0, sw - edge, 0);
-        const dark = 0.25 * shadeAmount + (1 - t) * (i % 2 ? 0.15 : 0.035);
-        g.addColorStop(0, 'rgba(30,19,29,' + dark * 1.35 + ')');
-        g.addColorStop(0.12, 'rgba(30,19,29,' + dark * 0.73 + ')');
-        g.addColorStop(0.68, 'rgba(30,19,29,' + dark * 0.27 + ')');
-        g.addColorStop(1, 'rgba(30,19,29,' + dark * 0.56 + ')');
-        ctx.fillStyle = g;
-        ctx.fill();
-      }
-      ctx.fillStyle = 'rgba(25,12,22,.23)';
-      if (pieces === 1) ctx.fillRect(0, sh - 1.5, sw, 2);
-    }
-    ctx.resetTransform();
+    shade.resetTransform();
+    shade.filter = 'none';
+    soften(shade, 0.15);
   }
   return {
     open,
