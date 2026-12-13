@@ -3,6 +3,29 @@ import { createRibbon } from './ribbon.js';
 import { read, showPanel, cover } from './gallery.js';
 
 const root = document.documentElement;
+const themes = document.querySelector('#themes');
+const appearance = document.querySelector('.appearance');
+function syncTheme() {
+  const selected = themes.querySelector(`[value="${root.dataset.mode}"]`);
+  selected.checked = true;
+  appearance.setAttribute('aria-label', '切换外观，当前' + selected.parentElement.textContent);
+}
+syncTheme();
+new MutationObserver(syncTheme).observe(root, { attributeFilter: ['data-mode'] });
+if ('showPopover' in themes) {
+  themes.addEventListener('click', (event) => {
+    if (event.target.matches('input:not(:focus-visible)')) themes.hidePopover();
+  });
+  themes.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') themes.hidePopover();
+  });
+} else {
+  themes.hidden = true;
+  appearance.onclick = () => {
+    const choices = [...themes.querySelectorAll('input')];
+    choices[(choices.findIndex((radio) => radio.checked) + 1) % choices.length].click();
+  };
+}
 const pages = [...document.querySelectorAll('main section')];
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const directory = document.querySelector('#index');
@@ -17,7 +40,7 @@ const pageFromHash = () =>
     0,
     pages.findIndex((page) => '#' + page.id === location.hash)
   );
-const inDialog = () => document.querySelector('dialog[open]');
+const inDialog = () => document.querySelector('dialog[open]') || (!themes.hidden && themes.matches(':popover-open'));
 let current = pageFromHash();
 
 document.querySelectorAll('[data-icon]').forEach((node) => node.append(icon(node.dataset.icon)));

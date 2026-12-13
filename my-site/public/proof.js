@@ -407,6 +407,14 @@ export function createProof({ motion, repaint, title, requestPrint }) {
   }
   return {
     open,
+    reprint() {
+      if (!dialog.open) return;
+      roll?.clear();
+      prints.forEach((sheet) => sheet.close?.());
+      prints.clear();
+      pending.clear();
+      for (const offset of [0, 1, -1]) prepare(round(focus) + offset);
+    },
     accept,
     advance,
     draw,

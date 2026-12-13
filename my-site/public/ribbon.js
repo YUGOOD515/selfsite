@@ -1,4 +1,4 @@
-import { makePrint, palette } from './print.js';
+import { makePrint, palette, readPalette } from './print.js';
 import { createProof } from './proof.js';
 
 const { cos, sin, abs, PI, min, max } = Math;
@@ -118,6 +118,7 @@ export function createRibbon(sections, cover, motion, paintText) {
     tx = 0,
     ty = 0;
   let prepared = false;
+  let revision = 0;
   // Six hinge angles, camera roll, and the larger framing used on the cover.
   const poses = cuts.map((angles, i) => [...angles, sin(i * 1.8), i === 0 ? 1 : 0]);
   const shape = poses[0].slice();
@@ -132,7 +133,12 @@ export function createRibbon(sections, cover, motion, paintText) {
   if (typeof OffscreenCanvas !== 'undefined' && typeof Worker !== 'undefined') {
     try {
       worker = new Worker(new URL('./press.js', import.meta.url), { type: 'module' });
-      worker.onmessage = ({ data: { index, width, bitmap, fold, preview, draft } }) => {
+      worker.onmessage = ({ data: { index, width, bitmap, fold, preview, draft, revision: printed } }) => {
+        if (printed !== revision) {
+          bitmap.close();
+          preview?.close();
+          return;
+        }
         if (fold != null) {
           proof.accept(index, fold, bitmap);
           return;
@@ -200,11 +206,13 @@ export function createRibbon(sections, cover, motion, paintText) {
       body: bodies[i],
       width: previewWidth,
       colors: palette,
+      revision,
       draft: true,
     });
   }
   async function warm(i) {
     if (!needsPrint(i)) return;
+    const requested = revision;
     pending.add(i);
     const source = cover(sections[i]);
     if (source && !photos.has(i)) {
@@ -221,9 +229,14 @@ export function createRibbon(sections, cover, motion, paintText) {
     }
     const image = photos.get(i);
     if (image) await image.decode().catch(() => {});
+    if (requested !== revision) return;
     const width = abs(goal - i) <= 1 ? foldWidth : previewWidth;
     if (worker) {
       const bitmap = await coverBitmap(image);
+      if (requested !== revision) {
+        bitmap?.close();
+        return;
+      }
       if (worker && (bitmap || !image?.naturalWidth)) {
         worker.postMessage(
           {
@@ -232,6 +245,7 @@ export function createRibbon(sections, cover, motion, paintText) {
             body: bodies[i],
             width,
             previewWidth,
+            revision,
             image: bitmap,
             colors: palette,
           },
@@ -468,15 +482,21 @@ export function createRibbon(sections, cover, motion, paintText) {
     repaint,
     title: (i) => titles[i],
     requestPrint: async (index, fold) => {
+      const requested = revision;
       const image = fold === 2 ? photos.get(index) : null;
       if (image) await image.decode().catch(() => {});
       const bitmap = worker && (await coverBitmap(image));
+      if (requested !== revision) {
+        bitmap?.close();
+        return;
+      }
       if (worker && (bitmap || !image?.naturalWidth)) {
         worker.postMessage(
           {
             index,
             title: titles[index],
             width: 1200,
+            revision,
             fold,
             image: bitmap,
             body: bodies[index],
@@ -490,6 +510,27 @@ export function createRibbon(sections, cover, motion, paintText) {
       }
     },
   });
+  // A system appearance change can arrive mid-turn or with a print enlarged.
+  // Keep the current coordinates, drop only the textures and reject stale replies.
+  new MutationObserver(() => {
+    if (!prepared) {
+      readPalette();
+      return;
+    }
+    revision++;
+    readPalette();
+    for (const cache of [prints, previews]) {
+      cache.forEach((sheet) => sheet.close?.());
+      cache.clear();
+    }
+    pending.clear();
+    drafts.clear();
+    warm(Math.round(position));
+    warm(goal);
+    proof.reprint();
+    preload();
+    repaint();
+  }).observe(document.documentElement, { attributeFilter: ['data-theme'] });
   inspect.onclick = (e) => {
     if (!topEdge.length || proof.active) return;
     const project = (x, y) => x * axis[1] - y * axis[0];
