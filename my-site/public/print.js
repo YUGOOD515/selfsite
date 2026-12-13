@@ -3,7 +3,7 @@ const black = '#151517';
 export const palette = {};
 export function readPalette() {
   const style = getComputedStyle(document.documentElement);
-  for (const name of ['ink', 'stock', 'accent', 'deep', 'link', 'mono']) {
+  for (const name of ['ink', 'stock', 'cast', 'accent', 'deep', 'link', 'mono']) {
     palette[name] = style.getPropertyValue('--' + name).trim();
   }
 }

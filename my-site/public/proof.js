@@ -247,7 +247,7 @@ export function createProof({ motion, repaint, title, requestPrint }) {
     }
     return closing || approach < 1 || (!drag && focus !== target);
   }
-  function draw({ ctx, shade, w, h, ratio, topEdge, axis, base, foldWidth }) {
+  function draw({ ctx, shade, cast, w, h, ratio, topEdge, axis, base, foldWidth }) {
     const t = smooth(approach);
     const lift = sin(t * PI);
     const unit = max(1, min(w * 0.79, h * 0.55, (h - 112) / 1.3));
@@ -399,7 +399,7 @@ export function createProof({ motion, repaint, title, requestPrint }) {
       shade.lineTo(p.x + skew, p.y + p.height + drop);
     }
     shade.closePath();
-    shade.fillStyle = '#231621';
+    shade.fillStyle = cast;
     shade.fill();
     shade.resetTransform();
     shade.filter = 'none';
@@ -409,7 +409,7 @@ export function createProof({ motion, repaint, title, requestPrint }) {
     open,
     reprint() {
       if (!dialog.open) return;
-      roll?.clear();
+      roll?.releaseTextures();
       prints.forEach((sheet) => sheet.close?.());
       prints.clear();
       pending.clear();

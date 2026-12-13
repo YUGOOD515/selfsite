@@ -341,7 +341,7 @@ export function createRibbon(sections, cover, motion, paintText) {
       inspect.disabled = false;
     }
     if (proof.active && topEdge.length) {
-      proof.draw({ ctx, shade, w, h, ratio, topEdge, axis, base: a, foldWidth: a.width / 6 });
+      proof.draw({ ctx, shade, cast: palette.cast, w, h, ratio, topEdge, axis, base: a, foldWidth: a.width / 6 });
       return;
     }
     shade.setTransform(0.15, 0, 0, 0.15, 0, 0);
@@ -355,7 +355,7 @@ export function createRibbon(sections, cover, motion, paintText) {
     points.forEach((p) => outline(p, 0));
     for (let i = points.length - 1; i >= 0; i--) outline(points[i], 1);
     shade.closePath();
-    shade.fillStyle = '#1a1318';
+    shade.fillStyle = palette.cast;
     shade.fill();
 
     ctx.resetTransform();

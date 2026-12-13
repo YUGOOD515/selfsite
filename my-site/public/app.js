@@ -1,6 +1,6 @@
 import { icon } from './icons.js';
 import { createRibbon } from './ribbon.js';
-import { read, showPanel, cover } from './gallery.js';
+import { read, showPanel, cover, warmGallery } from './gallery.js';
 
 const root = document.documentElement;
 const themes = document.querySelector('#themes');
@@ -94,6 +94,7 @@ const nextName = next.querySelector('span');
 const paintText = (position, speed) => {
   arrived = speed === 0 && position === current;
   const nearest = Math.round(position);
+  if (arrived) warmGallery(pages[nearest]);
   if (visible !== nearest) {
     if (visible >= 0) dots.children[visible].classList.remove('active');
     visible = nearest;

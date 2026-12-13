@@ -16,6 +16,7 @@
   --link: var(--deep);
   --surface: #fff;
   --stock: #fff;
+  --cast: #1a1318;
   --dots: #bdbdc2;
   --shadow: #18181724;
   --raised: #18181738;
@@ -44,6 +45,7 @@
   --link: #ff84af;
   --surface: #222226;
   --stock: #36363e;
+  --cast: #000;
   --dots: #57575f;
   --shadow: #0007;
   --raised: #000b;
@@ -346,7 +348,6 @@ canvas {
 }
 [data-theme='dark'] #shadow {
   opacity: 0.66;
-  filter: brightness(0);
 }
 #inspect {
   position: absolute;
@@ -677,6 +678,10 @@ dialog[open] {
   width: 100%;
   height: 100%;
   object-fit: contain;
+  transition: opacity 220ms ease-out;
+}
+.shot-card img.loading {
+  opacity: 0;
 }
 .shot-card:focus-visible {
   z-index: 40;
@@ -815,10 +820,13 @@ dialog[open] {
     flex-direction: column;
     align-items: stretch;
     gap: 2vh;
-    padding: 3vh 0;
+    min-height: 0;
+    justify-content: flex-start;
+    padding: 1svh 0 3svh;
   }
   .text {
     align-self: stretch;
+    flex: none;
   }
   .text p {
     margin: 0.6em 0;
@@ -826,10 +834,12 @@ dialog[open] {
   .gallery {
     width: 100%;
     margin-block: auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
   }
-  .spread {
-    justify-content: center;
-    padding: 1vh 0 3vh;
+  #groups {
+    flex: none;
   }
   #reader-title {
     font-size: clamp(36px, 8.5vw, 68px);
@@ -844,10 +854,27 @@ dialog[open] {
   .stack,
   .gallery:has(#groups:not([hidden])) .stack {
     height: clamp(224px, min(74vw, 46svh), 680px);
+    width: 100%;
+    min-height: 184px;
     max-width: min(100%, 58svh);
   }
   .shot-card {
     --width: min(63cqw, 72cqh);
+  }
+}
+@media (max-aspect-ratio: 11/10) and (max-height: 710px) {
+  .spread {
+    padding: 0 0 1svh;
+    gap: 1svh;
+  }
+  #reader-title {
+    font-size: 32px;
+  }
+  .text p {
+    margin-block: 0.45em;
+  }
+  #reader .bar {
+    flex: none;
   }
 }
 @media (max-width: 650px) {
@@ -931,6 +958,28 @@ dialog[open] {
   }
   .contact {
     gap: 0;
+  }
+  .spread {
+    grid-template-columns: minmax(0, 46fr) minmax(0, 49fr);
+    gap: 5%;
+    padding: 0 0 2svh;
+  }
+  #reader-title {
+    font-size: clamp(26px, 3.9vw, 38px);
+  }
+  .text {
+    font-size: 14px;
+    line-height: 1.52;
+  }
+  .text h3 {
+    font-size: 16px;
+    margin-bottom: 0.55em;
+  }
+  .text p {
+    margin-block: 0.55em;
+  }
+  .stack {
+    height: min(65svh, 42vw);
   }
 }
 @media (prefers-reduced-motion: reduce) {
