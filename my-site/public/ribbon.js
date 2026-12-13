@@ -1,5 +1,5 @@
 import { makePrint, palette } from './print.js';
-import { showPanel } from './gallery.js';
+import { createProof } from './proof.js';
 
 const { cos, sin, abs, PI, min, max } = Math;
 const mix = (a, b, t) => a + (b - a) * t;
@@ -22,17 +22,17 @@ const cuts = [
 ];
 
 function geometry(page, next, t, pointerX, pointerY, portrait) {
-  const turn = sin(t * PI);
+  const turn = sin(t * PI) ** 2;
   const roll =
     -(portrait ? 0.47 : 0.32) +
     pointerX * 0.055 +
     0.065 * mix(sin(page * 1.8), sin(next * 1.8), t) +
-    turn * 0.065;
-  const pitch = 0.65 + pointerY * 0.085 + turn * 0.16;
+    turn * 0.16;
+  const pitch = 0.65 + pointerY * 0.085 + turn * 0.08;
   const slope = (i) => {
     const angle = mix(cuts[page][i], cuts[next][i], t);
-    const wave = 0.31 * turn * cos(i * 1.04 - 5.6 * t);
-    return (i % 2 ? -1 : 1) * limit(angle + wave + turn * 0.15, 0.27, 1.22);
+    const wave = turn * cos(i * 1.17 - 6.4 * t);
+    return (i % 2 ? -1 : 1) * limit(angle + wave * 0.32 - turn * 0.29, 0.12, 1.19);
   };
   const angles = cuts[page].map((_, i) => slope(i));
   const rx = cos(roll),
@@ -59,8 +59,9 @@ function geometry(page, next, t, pointerX, pointerY, portrait) {
     const radius = 0.023;
     for (let j = 1; j <= 5; j++) {
       const d = (i ? radius : 0) + ((1 - (i ? radius : 0) - (i < 5 ? radius : 0)) * j) / 5;
-      const curl = (d - 0.5) * (0.05 + 0.095 * turn) * (i % 2 ? -1 : 1);
-      add(i + d, a + curl);
+      const curl = (d - 0.5) * 0.05 * (i % 2 ? -1 : 1);
+      const swell = 0.67 * turn * sin((i + d) * 1.67 - 7.2 * t);
+      add(i + d, limit(a + curl + swell, -1.22, 1.22));
     }
     if (i < 5)
       for (let j = 1; j <= 5; j++) add(i + 1 - radius + (radius * 2 * j) / 5, mix(a, b, (j - 0.5) / 5));
@@ -112,7 +113,11 @@ export function createRibbon(sections, cover, motion) {
   if (typeof OffscreenCanvas !== 'undefined' && typeof Worker !== 'undefined') {
     try {
       worker = new Worker(new URL('./press.js', import.meta.url), { type: 'module' });
-      worker.onmessage = ({ data: { index, width, bitmap } }) => {
+      worker.onmessage = ({ data: { index, width, bitmap, fold } }) => {
+        if (fold != null) {
+          proof.accept(index, fold, bitmap);
+          return;
+        }
         pending.delete(index);
         if (width !== foldWidth || (abs(index - goal) > 2 && abs(index - position) > 1)) {
           bitmap.close();
@@ -244,6 +249,10 @@ export function createRibbon(sections, cover, motion) {
       inspect.style.clipPath =
         'polygon(' + outline.map(([x, y]) => x.toFixed(1) + 'px ' + y.toFixed(1) + 'px').join(',') + ')';
     }
+    if (proof.active && topEdge.length) {
+      proof.draw({ ctx, shade, w, h, ratio, topEdge, axis, base: a, foldWidth });
+      return;
+    }
     shade.setTransform(0.15, 0, 0, 0.15, 0, 0);
     shade.filter = 'blur(' + limit(0.00175 * w, 1.1, 4) + 'px)';
     shade.clearRect(0, 0, w, h);
@@ -263,7 +272,7 @@ export function createRibbon(sections, cover, motion) {
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = position === goal && abs(px - tx) + abs(py - ty) < 0.004 ? 'medium' : 'low';
     const unit = ratio * scale;
-    const cut = 6 * smooth(limit((t - 0.13) / 0.74));
+    const feed = a.width * smooth(t);
     // Each span has a constant normal and an exact affine texture projection.
     // The moving ink boundary is tied to the fold phase, including in reverse.
     for (let j = 1; j < points.length; j++) {
@@ -280,10 +289,21 @@ export function createRibbon(sections, cover, motion) {
         y = (oy + scale * p.y) * ratio;
       ctx.setTransform(ax, ay, bx, by, x, y);
       const overlap = min(dw * 0.3, 1.2 / Math.hypot(ax, ay));
-      const split = limit((cut - p.u) * foldWidth, 0, dw);
-      if (split > 0) ctx.drawImage(b, u, 0, split, a.height, 0, 0, split + overlap, a.height);
-      if (split < dw)
-        ctx.drawImage(a, u + split, 0, dw - split, a.height, split, 0, dw - split + overlap, a.height);
+      const src = u + feed;
+      const split = limit(a.width - src, 0, dw);
+      if (split > 0.001) ctx.drawImage(a, src, 0, split, a.height, 0, 0, split + overlap, a.height);
+      if (dw - split > 0.001)
+        ctx.drawImage(
+          b,
+          max(0, src - a.width),
+          0,
+          dw - split,
+          a.height,
+          split,
+          0,
+          dw - split + overlap,
+          a.height
+        );
       const light = sin(q.a + py * 0.14) * 0.095;
       ctx.fillStyle = 'rgba(24,18,25,' + limit(0.077 - light, 0, 0.26) + ')';
       // End shading inside the feed holes so the paper edge stays transparent.
@@ -297,13 +317,17 @@ export function createRibbon(sections, cover, motion) {
     frame = 0;
     const dt = min(0.04, (now - previous) / 1000);
     previous = now;
-    // Analytically integrated, critically damped spring. Never queue animations.
-    const k = 10.7,
-      d = position - goal,
-      change = velocity + k * d,
-      decay = Math.exp(-k * dt);
-    position = limit(goal + (d + change * dt) * decay, 0, sections.length - 1);
-    velocity = (velocity - k * change * dt) * decay;
+    // Move the complete printed length, limiting feed speed while preserving inertia on reversal.
+    const distance = goal - position;
+    const cruise = (express ? abs(express.end - express.start) : 1) * 1.68;
+    const desired = limit(distance * 7.5, -cruise, cruise);
+    velocity = mix(velocity, desired, 1 - Math.exp(-dt * 17));
+    const step = velocity * dt;
+    position =
+      step * distance >= 0 && abs(step) >= abs(distance)
+        ? goal
+        : limit(position + step, 0, sections.length - 1);
+    if (position === goal) velocity = 0;
     if (abs(position - goal) < 0.001 && abs(velocity) < 0.015) {
       position = goal;
       velocity = 0;
@@ -311,8 +335,9 @@ export function createRibbon(sections, cover, motion) {
     }
     px = mix(px, tx, 1 - Math.exp(-dt * 9));
     py = mix(py, ty, 1 - Math.exp(-dt * 9));
+    const moving = proof.advance(dt);
     draw();
-    if (position !== goal || abs(px - tx) + abs(py - ty) > 0.003) repaint();
+    if (moving || position !== goal || abs(px - tx) + abs(py - ty) > 0.003) repaint();
     else inspect.disabled = false;
   }
   function seek(i, instant = false) {
@@ -339,66 +364,50 @@ export function createRibbon(sections, cover, motion) {
       preload();
     }
   }
-  // Project the clicked fold onto the reading plane, then typeset it again at reading resolution.
   const inspect = document.querySelector('#inspect');
-  const proof = document.querySelector('#proof'),
-    sheet = proof.querySelector('canvas');
   let topEdge = [],
-    axis = [],
-    fold = 0;
-  function present(index, opening = false) {
-    const direction = Math.sign(index - fold);
-    fold = (index + 6) % 6;
-    const artwork = makePrint(goal, titles[goal], 1200, photos.get(goal), bodies[goal], fold);
-    sheet.width = artwork.width;
-    sheet.height = artwork.height;
-    sheet.getContext('2d').drawImage(artwork, 0, 0);
-    const label = titles[goal] + '　/　印样 0' + (fold + 1) + ' / 06';
-    proof.querySelector('.bar span').textContent = label;
-    sheet.setAttribute('aria-label', label);
-    if (opening) showPanel(proof);
-    if (motion.matches) return;
-    if (opening) {
-      const [x, y] = topEdge[fold],
-        [xx, yy] = topEdge[fold + 1];
-      const box = sheet.getBoundingClientRect();
-      const matrix = [
-        (xx - x) / box.width,
-        (yy - y) / box.width,
-        axis[0] / box.height,
-        axis[1] / box.height,
-        x - box.left,
-        y - box.top,
-      ];
-      sheet.animate([{ transform: 'matrix(' + matrix.join(',') + ')' }, { transform: 'none' }], {
-        duration: 660,
-        easing: 'cubic-bezier(.18,.73,.19,1)',
-      });
-    } else {
-      sheet.animate(
-        [
-          { transform: 'translateX(' + direction * 3 + '%)', opacity: 0.72 },
-          { transform: 'none', opacity: 1 },
-        ],
-        { duration: 210, easing: 'ease-out' }
-      );
-    }
-  }
+    axis = [];
+  const proof = createProof({
+    motion,
+    repaint,
+    title: (i) => titles[i],
+    requestPrint: async (index, fold) => {
+      const image = fold === 2 ? photos.get(index) : null;
+      if (image) await image.decode().catch(() => {});
+      let bitmap;
+      if (image?.naturalWidth && worker) {
+        try {
+          bitmap = await createImageBitmap(image);
+        } catch {
+          /* Draw SVG directly below. */
+        }
+      }
+      if (worker && (bitmap || !image?.naturalWidth)) {
+        worker.postMessage(
+          {
+            index,
+            title: titles[index],
+            width: 1200,
+            fold,
+            image: bitmap,
+            body: bodies[index],
+            colors: palette,
+          },
+          bitmap ? [bitmap] : []
+        );
+      } else {
+        bitmap?.close();
+        proof.accept(index, fold, makePrint(index, titles[index], 1200, image, bodies[index], fold));
+      }
+    },
+  });
   inspect.onclick = (e) => {
-    if (!topEdge.length) return;
+    if (!topEdge.length || proof.active) return;
     const project = (x, y) => x * axis[1] - y * axis[0];
     const pick = project(e.clientX, e.clientY);
     const n = topEdge.findIndex(([x, y]) => project(x, y) > pick);
-    present(e.detail ? limit(n - 1, 0, 5) : 2, true);
+    proof.open(goal, e.detail ? limit(n < 0 ? 5 : n - 1, 0, 5) : 2);
   };
-  proof.querySelector('.back').onclick = () => present(fold - 1);
-  proof.querySelector('.forward').onclick = () => present(fold + 1);
-  proof.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-      e.preventDefault();
-      present(fold + (e.key === 'ArrowLeft' ? -1 : 1));
-    }
-  });
   const observer = new ResizeObserver(resize);
   document.fonts
     .load('780 48px "Inter Tight"')

@@ -100,7 +100,10 @@ document.querySelector('.directory').onclick = () => showPanel(directory);
 next.onclick = () => (current === pages.length - 1 ? jump(0) : go(current + 1, 'push'));
 previous.onclick = () => go(current - 1, 'push');
 window.addEventListener('hashchange', () => {
-  for (const panel of document.querySelectorAll('dialog[open]')) showPanel(panel, false);
+  for (const panel of document.querySelectorAll('dialog[open]')) {
+    if (panel.id === 'proof') panel.close();
+    else showPanel(panel, false);
+  }
   const i = pageFromHash();
   go(i, null, Math.abs(i - current) > 1);
 });

@@ -190,21 +190,16 @@
     </dialog>
     <dialog id="reader" aria-labelledby="reader-title">
       <div class="bar">
-        <h2 id="reader-title"></h2>
         <button class="dismiss" aria-label="关闭详情"><i data-icon="x"></i></button>
       </div>
       <div class="spread">
-        <div class="text"></div>
+        <div class="text">
+          <h2 id="reader-title"></h2>
+          <div class="summary"></div>
+        </div>
         <div class="gallery">
           <div id="groups" aria-label="图片分类" role="group"></div>
-          <button class="picture" aria-label="放大作品图"></button>
-          <div class="legend">
-            <button class="back" aria-label="上一张"><i data-icon="arrow-right"></i></button>
-            <span class="caption" aria-live="polite"></span>
-            <button class="forward" aria-label="下一张"><i data-icon="arrow-right"></i></button>
-          </div>
-          <div class="thumbs"></div>
-          <div class="sources"></div>
+          <div class="stack" role="group" aria-label="作品图"></div>
         </div>
       </div>
     </dialog>
@@ -213,17 +208,24 @@
         <span aria-live="polite"></span
         ><button class="dismiss" aria-label="收起印样"><i data-icon="x"></i></button>
       </div>
-      <div class="proof-body">
+      <div class="proof-body" role="img" aria-label="连续折页"></div>
+      <div class="proof-controls">
         <button class="back" aria-label="上一折"><i data-icon="arrow-right"></i></button>
-        <canvas role="img"></canvas>
+        <span class="proof-count" aria-live="polite" aria-atomic="true"></span>
         <button class="forward" aria-label="下一折"><i data-icon="arrow-right"></i></button>
       </div>
     </dialog>
     <dialog id="zoom" aria-label="原图">
       <div class="bar">
-        <span></span><button class="dismiss" aria-label="收起原图"><i data-icon="x"></i></button>
+        <span class="caption" aria-live="polite"></span
+        ><button class="dismiss" aria-label="收起原图"><i data-icon="x"></i></button>
       </div>
       <div class="pan"></div>
+      <div class="legend">
+        <button class="back" aria-label="上一张"><i data-icon="arrow-right"></i></button>
+        <div class="sources"></div>
+        <button class="forward" aria-label="下一张"><i data-icon="arrow-right"></i></button>
+      </div>
     </dialog>
   </body>
 </html>

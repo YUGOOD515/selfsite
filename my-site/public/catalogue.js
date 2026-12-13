@@ -5,27 +5,33 @@ export const catalogue = {
     "images": [
       {
         "file": "VERDANT_资产观测_Ethereum数字指纹.png",
-        "label": "VERDANT · Ethereum 数字指纹与市场观测"
+        "label": "VERDANT · Ethereum 数字指纹与市场观测",
+        "stack": [18, 34, 2, 6]
       },
       {
         "file": "VERDANT_资产图鉴_币种指纹总览.png",
-        "label": "VERDANT · 资产图鉴"
+        "label": "VERDANT · 资产图鉴",
+        "stack": [2, 3, -4, 1]
       },
       {
         "file": "VERDANT_风险研究_ETH风险概览.png",
-        "label": "VERDANT · ETH 风险研究"
+        "label": "VERDANT · ETH 风险研究",
+        "stack": [30, 1, 4, 2]
       },
       {
         "file": "VERDANT_风险研究_模型与依据.png",
-        "label": "VERDANT · 模型与依据"
+        "label": "VERDANT · 模型与依据",
+        "stack": [15, 22, -2, 3]
       },
       {
         "file": "VERDANT_报告存证_链上发布与核验.png",
-        "label": "VERDANT · 报告存证"
+        "label": "VERDANT · 报告存证",
+        "stack": [1, 49, 3, 4]
       },
       {
         "file": "VERDANT_资产详情_市场轨迹与指纹构成.png",
-        "label": "VERDANT · 市场轨迹与指纹构成"
+        "label": "VERDANT · 市场轨迹与指纹构成",
+        "stack": [32, 57, -4, 5]
       }
     ]
   },
@@ -35,23 +41,28 @@ export const catalogue = {
     "images": [
       {
         "file": "ScentDialogue_产品设计_模块化香氛与数字体验.png",
-        "label": "SCENT DIALOGUE · 模块化香氛与数字体验"
+        "label": "SCENT DIALOGUE · 模块化香氛与数字体验",
+        "stack": [18, 28, 2, 5]
       },
       {
         "file": "ScentDialogue_获奖证明_BrandStorm2026中国赛区Top200.png",
-        "label": "SCENT DIALOGUE · 中国赛区 Top 200 证书"
+        "label": "SCENT DIALOGUE · 中国赛区 Top 200 证书",
+        "stack": [2, 3, -4, 1]
       },
       {
         "file": "ScentDialogue_品牌标识_项目Logo.png",
-        "label": "SCENT DIALOGUE · 品牌标识"
+        "label": "SCENT DIALOGUE · 品牌标识",
+        "stack": [30, 1, 4, 2]
       },
       {
         "file": "ScentDialogue_市场分析_用户洞察与品牌定位.png",
-        "label": "SCENT DIALOGUE · 用户洞察与品牌定位"
+        "label": "SCENT DIALOGUE · 用户洞察与品牌定位",
+        "stack": [1, 49, 3, 3]
       },
       {
         "file": "ScentDialogue_营销策略_推广路径与可持续设计.png",
-        "label": "SCENT DIALOGUE · 营销策略与可持续设计"
+        "label": "SCENT DIALOGUE · 营销策略与可持续设计",
+        "stack": [32, 57, -4, 4]
       }
     ]
   },
@@ -61,39 +72,48 @@ export const catalogue = {
     "images": [
       {
         "file": "MovieDB_首页_最近观看与最近添加.png",
-        "label": "首页 · 最近观看与最近添加"
+        "label": "首页 · 最近观看与最近添加",
+        "stack": [18, 42, -1, 9]
       },
       {
         "file": "MovieDB_电影分类_影片浏览.png",
-        "label": "电影分类 · 影片浏览"
+        "label": "电影分类 · 影片浏览",
+        "stack": [2, 3, -4, 1]
       },
       {
         "file": "MovieDB_影视详情_爱乐之城.png",
-        "label": "影视详情 · 爱乐之城"
+        "label": "影视详情 · 爱乐之城",
+        "stack": [30, 1, 4, 2]
       },
       {
         "file": "MovieDB_媒体资源管理_剧集列表.png",
-        "label": "媒体资源管理 · 剧集列表"
+        "label": "媒体资源管理 · 剧集列表",
+        "stack": [15, 17, -2, 3]
       },
       {
         "file": "MovieDB_最受好评电影_推荐列表.png",
-        "label": "最受好评电影 · 推荐列表"
+        "label": "最受好评电影 · 推荐列表",
+        "stack": [1, 33, 3, 4]
       },
       {
         "file": "MovieDB_影视详情_百年孤独_概览.png",
-        "label": "影视详情 · 百年孤独 · 概览"
+        "label": "影视详情 · 百年孤独 · 概览",
+        "stack": [32, 31, -4, 5]
       },
       {
         "file": "MovieDB_媒体资源管理_剧集文件关联.png",
-        "label": "媒体资源管理 · 剧集文件关联"
+        "label": "媒体资源管理 · 剧集文件关联",
+        "stack": [17, 49, 2, 6]
       },
       {
         "file": "MovieDB_影视详情_Pluribus.png",
-        "label": "影视详情 · Pluribus"
+        "label": "影视详情 · Pluribus",
+        "stack": [3, 63, -3, 7]
       },
       {
         "file": "MovieDB_影视详情_百年孤独_演员与信息.png",
-        "label": "影视详情 · 百年孤独 · 演员与信息"
+        "label": "影视详情 · 百年孤独 · 演员与信息",
+        "stack": [33, 61, 4, 8]
       }
     ]
   },
@@ -103,31 +123,38 @@ export const catalogue = {
     "images": [
       {
         "file": "CryptoFactor_因子详情_相关性矩阵.png",
-        "label": "因子详情 · 相关性矩阵"
+        "label": "因子详情 · 相关性矩阵",
+        "stack": [18, 62, 2, 6]
       },
       {
         "file": "CryptoFactor_因子详情_活跃地址价值因子.png",
-        "label": "因子详情 · 活跃地址价值因子"
+        "label": "因子详情 · 活跃地址价值因子",
+        "stack": [32, 40, -4, 5]
       },
       {
         "file": "CryptoFactor_代币分类_经济功能分析.png",
-        "label": "代币分类 · 经济功能分析"
+        "label": "代币分类 · 经济功能分析",
+        "stack": [3, 4, -4, 1]
       },
       {
         "file": "CryptoFactor_方法论_因子构建框架.png",
-        "label": "方法论 · 因子构建框架"
+        "label": "方法论 · 因子构建框架",
+        "stack": [30, 5, 3, 2]
       },
       {
         "file": "CryptoFactor_数据下载_公共数据文件.png",
-        "label": "数据下载 · 公共数据文件"
+        "label": "数据下载 · 公共数据文件",
+        "stack": [16, 21, -2, 3]
       },
       {
         "file": "CryptoFactor_因子详情_关系网络图.png",
-        "label": "因子详情 · 关系网络图"
+        "label": "因子详情 · 关系网络图",
+        "stack": [1, 38, 3, 4]
       },
       {
         "file": "CryptoFactor_首页_因子数据库概览.png",
-        "label": "首页 · 因子数据库概览"
+        "label": "首页 · 因子数据库概览",
+        "stack": [17, 42, -1, 7]
       }
     ]
   },
@@ -137,19 +164,23 @@ export const catalogue = {
     "images": [
       {
         "file": "StudyJourney_培养计划_课程规划总览.png",
-        "label": "培养计划 · 课程规划总览"
+        "label": "培养计划 · 课程规划总览",
+        "stack": [20, 40, -1, 4]
       },
       {
         "file": "StudyJourney_培养计划_课程添加与编辑.png",
-        "label": "培养计划 · 课程添加与编辑"
+        "label": "培养计划 · 课程添加与编辑",
+        "stack": [3, 5, -4, 1]
       },
       {
         "file": "StudyJourney_学期课表_课程时间轴.png",
-        "label": "学期课表 · 课程时间轴"
+        "label": "学期课表 · 课程时间轴",
+        "stack": [30, 20, 4, 2]
       },
       {
         "file": "StudyJourney_学业进度_毕业要求总览.png",
-        "label": "学业进度 · 毕业要求总览"
+        "label": "学业进度 · 毕业要求总览",
+        "stack": [1, 55, 3, 3]
       }
     ]
   },
@@ -159,35 +190,43 @@ export const catalogue = {
     "images": [
       {
         "file": "slide-08.png",
-        "label": "QuantChain · 项目概述与研究框架"
+        "label": "QuantChain · 项目概述与研究框架",
+        "stack": [18, 30, 0, 9]
       },
       {
         "file": "slide-02.png",
-        "label": "QuantChain · 研究汇报目录"
+        "label": "QuantChain · 研究汇报目录",
+        "stack": [2, 3, -4, 1]
       },
       {
         "file": "slide-03.png",
-        "label": "QuantChain · 研究背景"
+        "label": "QuantChain · 研究背景",
+        "stack": [30, 1, 4, 2]
       },
       {
         "file": "slide-04.png",
-        "label": "QuantChain · 政策背景"
+        "label": "QuantChain · 政策背景",
+        "stack": [15, 15, -2, 3]
       },
       {
         "file": "slide-05.png",
-        "label": "QuantChain · 社会背景"
+        "label": "QuantChain · 社会背景",
+        "stack": [1, 49, 3, 4]
       },
       {
         "file": "slide-10.png",
-        "label": "QuantChain · 变量设定与模型"
+        "label": "QuantChain · 变量设定与模型",
+        "stack": [34, 32, 3, 6]
       },
       {
         "file": "slide-16.png",
-        "label": "QuantChain · 倾向得分匹配检验"
+        "label": "QuantChain · 倾向得分匹配检验",
+        "stack": [8, 65, -3, 7]
       },
       {
         "file": "slide-22.png",
-        "label": "QuantChain · 理论意义"
+        "label": "QuantChain · 理论意义",
+        "stack": [31, 59, 4, 8]
       }
     ]
   },
@@ -197,19 +236,23 @@ export const catalogue = {
     "images": [
       {
         "file": "figure-01.svg",
-        "label": "固定车型组的月度产量与计划"
+        "label": "固定车型组的月度产量与计划",
+        "stack": [2, 4, -4, 1]
       },
       {
         "file": "figure-02.svg",
-        "label": "计划产量相对实际产量的偏离"
+        "label": "计划产量相对实际产量的偏离",
+        "stack": [29, 9, 3, 2]
       },
       {
         "file": "figure-03.svg",
-        "label": "新闻检索任务的主题分布"
+        "label": "新闻检索任务的主题分布",
+        "stack": [14, 24, -2, 3]
       },
       {
         "file": "figure-04.svg",
-        "label": "新闻样本的字段可用性"
+        "label": "新闻样本的字段可用性",
+        "stack": [31, 40, 3, 4]
       },
       {
         "file": "figure-05.svg",
@@ -223,7 +266,8 @@ export const catalogue = {
             "label": "国家统计局 2025 年统计公报",
             "href": "https://www.stats.gov.cn/sj/zxfb/202602/t20260228_1962662.html"
           }
-        ]
+        ],
+        "stack": [17, 56, -1, 5]
       }
     ]
   },
@@ -233,35 +277,43 @@ export const catalogue = {
     "images": [
       {
         "file": "雾港七日_场景_标题画面.png",
-        "label": "标题画面"
+        "label": "标题画面",
+        "stack": [2, 3, -4, 1]
       },
       {
         "file": "雾港七日_场景_夜晚的房间.png",
-        "label": "夜晚的房间"
+        "label": "夜晚的房间",
+        "stack": [30, 1, 4, 2]
       },
       {
         "file": "雾港七日_场景_海岸相遇.png",
-        "label": "海岸相遇"
+        "label": "海岸相遇",
+        "stack": [15, 17, -2, 3]
       },
       {
         "file": "雾港七日_场景_放学之后.png",
-        "label": "放学之后"
+        "label": "放学之后",
+        "stack": [1, 33, 3, 4]
       },
       {
         "file": "雾港七日_场景_天文社室.png",
-        "label": "天文社室"
+        "label": "天文社室",
+        "stack": [32, 31, -4, 5]
       },
       {
         "file": "雾港七日_场景_雾钟咖啡店.png",
-        "label": "雾钟咖啡店"
+        "label": "雾钟咖啡店",
+        "stack": [17, 49, 2, 6]
       },
       {
         "file": "雾港七日_场景_街道选择.png",
-        "label": "街道选择"
+        "label": "街道选择",
+        "stack": [3, 63, -3, 7]
       },
       {
         "file": "雾港七日_场景_图书馆.png",
-        "label": "图书馆"
+        "label": "图书馆",
+        "stack": [33, 61, 4, 8]
       }
     ]
   },
@@ -271,19 +323,23 @@ export const catalogue = {
     "images": [
       {
         "file": "雾港七日_结局_END1遗忘.webp",
-        "label": "END 1 / 遗忘"
+        "label": "END 1 / 遗忘",
+        "stack": [3, 5, -4, 1]
       },
       {
         "file": "雾港七日_结局_END2离岸.webp",
-        "label": "END 2 / 离岸"
+        "label": "END 2 / 离岸",
+        "stack": [30, 20, 4, 2]
       },
       {
         "file": "雾港七日_结局_END3留在雾里.webp",
-        "label": "END 3 / 留在雾里"
+        "label": "END 3 / 留在雾里",
+        "stack": [1, 55, 3, 3]
       },
       {
         "file": "雾港七日_结局_END4雾港七日.webp",
-        "label": "END 4 / 雾港七日"
+        "label": "END 4 / 雾港七日",
+        "stack": [20, 40, -1, 4]
       }
     ]
   },
