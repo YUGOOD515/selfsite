@@ -76,6 +76,23 @@ export function cover(page) {
   return group && url(group, group.images[0], true);
 }
 
+// Only warm a gallery the visitor has paused on. The ribbon already requests
+// its cover, and the full-resolution artwork stays on demand.
+let warmTimer;
+export function warmGallery(section) {
+  clearTimeout(warmTimer);
+  const group = catalogue[section.dataset.gallery];
+  if (!group || group.directory === 'autoResearch' || navigator.connection?.saveData) return;
+  warmTimer = setTimeout(() => {
+    if (section.inert || document.hidden || document.querySelector('dialog[open]')) return;
+    for (const item of group.images.slice(1)) {
+      const thumbnail = new Image();
+      thumbnail.fetchPriority = 'low';
+      thumbnail.src = url(group, item, true);
+    }
+  }, 650);
+}
+
 let group,
   index,
   request = 0;
@@ -168,7 +185,11 @@ function choose(key) {
         button.style.setProperty('--layer', z);
       }
       image.alt = item.label;
+      image.decoding = 'async';
+      image.classList.add('loading');
       image.src = url(group, item, true);
+      const reveal = () => image.classList.remove('loading');
+      image.decode().then(reveal, reveal);
       image.draggable = false;
       button.append(image);
       button.onclick = () => select(i);

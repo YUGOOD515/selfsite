@@ -100,10 +100,13 @@ export function createRoll(paper, repaint) {
     gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STREAM_DRAW);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, vertices.length / 5);
   }
-  function clear() {
-    canvas.hidden = true;
+  function releaseTextures() {
     for (const texture of textures.values()) gl.deleteTexture(texture);
     textures.clear();
   }
-  return { begin, draw, clear };
+  function clear() {
+    canvas.hidden = true;
+    releaseTextures();
+  }
+  return { begin, draw, clear, releaseTextures };
 }

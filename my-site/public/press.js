@@ -24,5 +24,5 @@ self.onmessage = async ({ data }) => {
     preview = small.transferToImageBitmap();
   }
   const bitmap = sheet.transferToImageBitmap();
-  self.postMessage({ index, width, bitmap, fold, preview, draft }, preview ? [bitmap, preview] : [bitmap]);
+  self.postMessage({ index, width, bitmap, fold, preview, draft, revision: data.revision }, preview ? [bitmap, preview] : [bitmap]);
 };

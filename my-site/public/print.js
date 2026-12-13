@@ -1,18 +1,14 @@
 // Artwork is type and vector geometry, in a 500 × 650 pt print space per fold.
-const ink = '#151517';
-const paper = '#fff';
-export const palette =
-  typeof document === 'undefined'
-    ? {}
-    : Object.fromEntries(
-        ['accent', 'deep', 'mono'].map((k) => [
-          k,
-          getComputedStyle(document.documentElement)
-            .getPropertyValue('--' + k)
-            .trim(),
-        ])
-      );
-let { accent: rose, deep, mono } = palette;
+const black = '#151517';
+export const palette = {};
+export function readPalette() {
+  const style = getComputedStyle(document.documentElement);
+  for (const name of ['ink', 'stock', 'cast', 'accent', 'deep', 'link', 'mono']) {
+    palette[name] = style.getPropertyValue('--' + name).trim();
+  }
+}
+if (typeof document !== 'undefined') readPalette();
+let ink, rose, deep, mono;
 const sans = '"Inter Tight", Arial, "Microsoft YaHei", sans-serif';
 const { sin, cos, PI, abs, sqrt } = Math;
 const series = [
@@ -197,7 +193,7 @@ function matrixPrint(ctx) {
         y + 24,
         16,
         650,
-        v === 1 ? paper : ink,
+        v === 1 ? '#fff' : black,
         mono,
         37
       );
@@ -216,7 +212,7 @@ function codePrint(ctx) {
     'matrix = returns.corr()',
     'print(matrix.round(2))',
   ].forEach((s, i) => {
-    type(ctx, String(i + 1).padStart(2, '0'), 26, 413 + i * 34, 20, 650, deep, mono);
+    type(ctx, String(i + 1).padStart(2, '0'), 26, 413 + i * 34, 20, 650, palette.link, mono);
     type(ctx, s, 74, 413 + i * 34, 23, 600, ink, mono, 398);
   });
 }
@@ -296,7 +292,9 @@ export function makePrint(issue, title, width, image, body, single = -1) {
     ctx.save();
     if (single < 0) ctx.translate(i * 500, 0);
     const pink = i === 1 || i === 4;
-    ctx.fillStyle = pink ? rose : paper;
+    // The two rose panels keep dark ink in both editions.
+    ink = pink ? black : palette.ink;
+    ctx.fillStyle = pink ? rose : palette.stock;
     ctx.fillRect(0, 0, 500, 650);
     const label = [
       title,
