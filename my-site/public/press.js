@@ -5,11 +5,24 @@ const font = new FontFace('Inter Tight', 'url("vendor/inter-tight.woff2")', { we
 self.fonts.add(font);
 const ready = font.load().catch(() => null);
 self.onmessage = async ({ data }) => {
-  const { index, title, width, image, body, colors, fold } = data;
+  const { index, title, width, image, body, colors, fold, previewWidth, draft } = data;
   await ready;
   Object.assign(palette, colors);
-  const sheet = makePrint(index, title, width, image, body, fold);
+  // Reserve only the picture area. The real print replaces this draft once
+  // its image has decoded, without changing the paper dimensions or type.
+  const source = draft ? new OffscreenCanvas(16, 10) : image;
+  const sheet = makePrint(index, title, width, source, body, fold);
   image?.close();
+  // A smaller copy softens the passing print without applying a blur to the
+  // entire viewport. Both resolutions use exactly the same lettering.
+  let preview;
+  if (previewWidth && width > previewWidth) {
+    const small = new OffscreenCanvas(previewWidth * 6, Math.round(previewWidth * 1.3));
+    const ctx = small.getContext('2d');
+    ctx.imageSmoothingQuality = 'medium';
+    ctx.drawImage(sheet, 0, 0, small.width, small.height);
+    preview = small.transferToImageBitmap();
+  }
   const bitmap = sheet.transferToImageBitmap();
-  self.postMessage({ index, width, bitmap, fold }, [bitmap]);
+  self.postMessage({ index, width, bitmap, fold, preview, draft }, preview ? [bitmap, preview] : [bitmap]);
 };

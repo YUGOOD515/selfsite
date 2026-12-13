@@ -229,9 +229,9 @@ export function createProof({ motion, repaint, title, requestPrint }) {
         d = focus - target,
         v = speed + k * d,
         decay = exp(-k * dt);
-      const maxStep = max(2.35, abs(d) * 2.5, abs(speed) * 0.9) * dt;
+      const maxStep = min(5.8, max(2.35, abs(d) * 2.5, abs(speed) * 0.9)) * dt;
       focus += clamp(target + (d + v * dt) * decay - focus, -maxStep, maxStep);
-      speed = (speed - v * k * dt) * decay;
+      speed = clamp((speed - v * k * dt) * decay, -5.8, 5.8);
       if (motion.matches || (abs(focus - target) < 0.0007 && abs(speed) < 0.012)) {
         focus = target;
         speed = 0;
@@ -255,7 +255,7 @@ export function createProof({ motion, repaint, title, requestPrint }) {
     pitch = unit * (0.5 + 0.5 * reach * Math.tanh(0.96 / reach));
     const moving = abs(focus - round(focus));
     const surge = motion.matches ? 0 : sin(PI * moving) ** 2;
-    const scale = unit * (1 - 0.058 * surge);
+    const scale = unit * (1 - 0.018 * surge);
     const center = h * 0.495;
     const dx = axis[0] * (1 - t),
       dy = mix(axis[1], scale * 1.3, t);
@@ -266,7 +266,7 @@ export function createProof({ motion, repaint, title, requestPrint }) {
       const far = Math.tanh((r * 0.96) / reach);
       const x = r ? Math.sign(distance) * (0.5 + reach * far) : distance;
       const y = far * (0.018 + 0.112 * sin((r - 0.5) * PI)) * min(1, reach * 2) * clamp(2.55 - r);
-      const wave = surge * (0.14 * sin((i - 0.5) * 1.48 - focus * 4.62) - 0.018);
+      const wave = surge * (0.054 * sin((i - 0.5) * 1.48 - focus * 4.62) - 0.008);
       const src = topEdge[clamp(i - baseIndex, 0, 6)];
       return {
         x: mix(src[0], w * 0.5 + x * scale, t),
@@ -281,7 +281,7 @@ export function createProof({ motion, repaint, title, requestPrint }) {
     shade.clearRect(0, 0, w, h);
     shade.filter = 'blur(' + clamp(0.005 * unit, 1.1, 5) + 'px)';
     shade.beginPath();
-    const drop = unit * (0.042 + 0.055 * lift + 0.036 * surge);
+    const drop = unit * (0.042 + 0.055 * lift + 0.016 * surge);
     for (const p of nodes) shade.lineTo(p.x, p.y + drop);
     for (let i = nodes.length - 1; i >= 0; i--) shade.lineTo(nodes[i].x + dx, nodes[i].y + dy + drop);
     shade.closePath();
@@ -320,8 +320,8 @@ export function createProof({ motion, repaint, title, requestPrint }) {
       const flat = smooth(clamp((t - 0.38) / 0.62));
       // Subdivide the perforated margins along a travelling parabolic bend.
       // Both ends meet the next hinge exactly. The type is painted separately.
-      const bend = sh * t * surge * 0.048 * sin(i * 1.48 - focus * 4.62) * clamp(span / scale);
-      const pieces = abs(bend) > 0.45 ? 16 : 1;
+      const bend = sh * t * surge * 0.018 * sin(i * 1.48 - focus * 4.62) * clamp(span / scale);
+      const pieces = abs(bend) > 0.45 ? 10 : 1;
       for (let j = 0; j < pieces; j++) {
         const u = j / pieces,
           v = (j + 1) / pieces;

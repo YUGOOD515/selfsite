@@ -37,7 +37,10 @@ const links = pages.map((section, i) => {
   entry.onclick = (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
-    go(i, 'push', true);
+    directory.onclose = () => {
+      directory.onclose = null;
+      go(i, 'push');
+    };
     showPanel(directory, false);
   };
   section.setAttribute('aria-label', name);
@@ -59,34 +62,63 @@ const links = pages.map((section, i) => {
   return entry;
 });
 
-const seek = createRibbon(pages, cover, motion);
+// Input may get many pages ahead of the screen. Only the destination owns the
+// URL and keyboard focus. Titles and pagination follow the same travel as the ink.
+let visible = -1;
+let arrived = true;
+const layers = pages.map((page) => [page.querySelector('h1'), page.querySelector('.copy')]);
+const nextName = next.querySelector('span');
+const paintText = (position, speed) => {
+  arrived = speed === 0 && position === current;
+  const nearest = Math.round(position);
+  if (visible !== nearest) {
+    if (visible >= 0) dots.children[visible].classList.remove('active');
+    visible = nearest;
+    dots.children[nearest].classList.add('active');
+    number.textContent = pad(nearest + 1) + ' / ' + pad(pages.length);
+    nextName.textContent = nearest === pages.length - 1 ? '回到序言' : pages[nearest + 1].dataset.name;
+  }
+  const fade = Math.min(1, Math.abs(speed) / 5.8);
+  for (let i = 0; i < pages.length; i++) {
+    const offset = i - position,
+      d = Math.abs(offset);
+    const page = pages[i];
+    if (d >= 0.6) {
+      if (page.hasAttribute('data-visible')) page.removeAttribute('data-visible');
+      continue;
+    }
+    if (!page.hasAttribute('data-visible')) page.setAttribute('data-visible', '');
+    const [heading, copy] = layers[i];
+    // A short overlap avoids both a blank frame and competing large titles.
+    const t = Math.max(0, Math.min(1, (0.6 - d) / 0.39));
+    const strength = t * t * (3 - 2 * t);
+    heading.style.opacity = strength * (1 - 0.28 * fade);
+    copy.style.opacity = strength * (1 - 0.87 * fade);
+    heading.style.transform = d ? `translate3d(0,${offset * 7}svh,0) scale(${1 - 0.084 * d * d})` : 'none';
+    copy.style.transform = d ? `translate3d(0,${offset * 3}svh,0)` : 'none';
+  }
+};
+const seek = createRibbon(pages, cover, motion, paintText);
 function go(i, historyMode = 'replace', instant = false) {
   if (i < 0 || i >= pages.length) return;
   const focused = pages[current].contains(document.activeElement);
   current = i;
   const page = pages[i];
   pages.forEach((item, j) => {
-    item.style.setProperty('--side', j < i ? -1 : 1);
     item.inert = j !== i;
     if (j === i) links[j].setAttribute('aria-current', 'page');
     else links[j].removeAttribute('aria-current');
-    dots.children[j].classList.toggle('active', j === i);
   });
   const hash = '#' + page.id;
   if (historyMode && hash !== location.hash) history[historyMode + 'State'](null, '', hash);
-  number.textContent = pad(i + 1) + ' / ' + pad(pages.length);
   number.setAttribute('aria-label', '第 ' + (i + 1) + ' 页，' + page.dataset.name);
   previous.disabled = i === 0;
-  next.querySelector('span').textContent = i === pages.length - 1 ? '回到序言' : pages[i + 1].dataset.name;
   document.title = (i === 0 ? '个人作品集' : page.dataset.name) + ' / folio.';
   seek(i, instant);
-  if (focused) page.querySelector('button,a')?.focus({ preventScroll: true });
+  if (focused) next.focus({ preventScroll: true });
 }
 go(current, null, true);
 root.classList.add('ready');
-// Don't animate from the expanded no-script layout when JavaScript first takes over.
-getComputedStyle(pages[1]).visibility;
-root.classList.add('mounted');
 history.scrollRestoration = 'manual';
 window.scrollTo(0, 0);
 function jump(i) {
@@ -97,7 +129,10 @@ document.querySelector('.brand').onclick = (e) => {
   jump(0);
 };
 document.querySelector('.directory').onclick = () => showPanel(directory);
-next.onclick = () => (current === pages.length - 1 ? jump(0) : go(current + 1, 'push'));
+next.onclick = () => {
+  if (current < pages.length - 1) go(current + 1, 'push');
+  else if (arrived && visible === current) jump(0);
+};
 previous.onclick = () => go(current - 1, 'push');
 window.addEventListener('hashchange', () => {
   for (const panel of document.querySelectorAll('dialog[open]')) {
@@ -105,7 +140,7 @@ window.addEventListener('hashchange', () => {
     else showPanel(panel, false);
   }
   const i = pageFromHash();
-  go(i, null, Math.abs(i - current) > 1);
+  go(i, null);
 });
 window.addEventListener('keydown', (e) => {
   if (inDialog() || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;

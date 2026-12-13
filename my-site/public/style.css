@@ -184,6 +184,8 @@ footer {
 }
 .next {
   margin-left: auto;
+  min-width: min(13em, 56vw);
+  justify-content: flex-end;
   gap: 1.2em;
 }
 .next svg,
@@ -202,12 +204,8 @@ footer {
   inset: 0;
   pointer-events: none;
 }
-.ready section[inert] {
+.ready section:not([data-visible]) {
   visibility: hidden;
-  transition: visibility 0s 0.48s;
-}
-.ready:not(.mounted) * {
-  transition: none !important;
 }
 .ready .essay {
   display: none;
@@ -418,24 +416,8 @@ canvas {
   transform: rotate(-45deg);
   font-size: 0.78em;
 }
-.ready h1,
-.ready .copy {
-  transition:
-    transform 0.78s cubic-bezier(0.22, 0.8, 0.2, 1) 0.12s,
-    opacity 0.36s ease-out 0.15s;
-}
 .ready .copy {
   transform-origin: right bottom;
-}
-.ready section[inert] :is(h1, .copy) {
-  opacity: 0;
-  transform: translate3d(0, calc(5svh * var(--side, 1)), 0) scale(0.89);
-  transition:
-    transform 0.5s cubic-bezier(0.4, 0, 0.28, 1),
-    opacity 0.17s;
-}
-.ready section[inert] .copy {
-  transform: translate3d(0, calc(2.5svh * var(--side, 1)), 0) scale(0.94);
 }
 dialog {
   width: 100%;
