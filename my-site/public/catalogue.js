@@ -122,39 +122,98 @@ export const catalogue = {
     "kind": "截图",
     "images": [
       {
-        "file": "CryptoFactor_因子详情_相关性矩阵.png",
-        "label": "因子详情 · 相关性矩阵",
-        "stack": [18, 62, 2, 6]
+        "file": "crypto.webp",
+        "label": "首页与市场因子指纹",
+        "stack": [18, 27, 2, 5]
       },
       {
-        "file": "CryptoFactor_因子详情_活跃地址价值因子.png",
-        "label": "因子详情 · 活跃地址价值因子",
-        "stack": [32, 40, -4, 5]
+        "file": "papers.webp",
+        "label": "四篇论文与八个因子的对应关系",
+        "stack": [2, 3, -4, 1]
       },
       {
-        "file": "CryptoFactor_代币分类_经济功能分析.png",
-        "label": "代币分类 · 经济功能分析",
-        "stack": [3, 4, -4, 1]
+        "file": "returns2.webp",
+        "label": "市场因子统计摘要与累计表现",
+        "stack": [32, 58, 4, 2]
       },
       {
-        "file": "CryptoFactor_方法论_因子构建框架.png",
-        "label": "方法论 · 因子构建框架",
-        "stack": [30, 5, 3, 2]
+        "file": "methodology.webp",
+        "label": "周度因子构建流程",
+        "stack": [31, 2, 3, 3]
       },
       {
-        "file": "CryptoFactor_数据下载_公共数据文件.png",
-        "label": "数据下载 · 公共数据文件",
-        "stack": [16, 21, -2, 3]
+        "file": "tokens2.webp",
+        "label": "按经济功能划分的代币数量",
+        "stack": [1, 54, -3, 4]
+      }
+    ]
+  },
+  "globe": {
+    "directory": "globe",
+    "kind": "截图",
+    "images": [
+      {
+        "file": "globe.webp",
+        "label": "法域分布与文件数量",
+        "stack": [18, 27, 2, 5]
       },
       {
-        "file": "CryptoFactor_因子详情_关系网络图.png",
-        "label": "因子详情 · 关系网络图",
-        "stack": [1, 38, 3, 4]
+        "file": "search.webp",
+        "label": "检索含有“稳定币”的文件",
+        "stack": [2, 3, -4, 1]
       },
       {
-        "file": "CryptoFactor_首页_因子数据库概览.png",
-        "label": "首页 · 因子数据库概览",
-        "stack": [17, 42, -1, 7]
+        "file": "eu.webp",
+        "label": "欧盟监管机构与文件目录",
+        "stack": [32, 58, 4, 2]
+      }
+    ]
+  },
+  "tuntun": {
+    "directory": "tuntun",
+    "kind": "截图",
+    "images": [
+      {
+        "file": "river.webp",
+        "label": "沿长江认识武汉三镇",
+        "stack": [18, 27, 2, 5]
+      },
+      {
+        "file": "home.webp",
+        "label": "城市问答与行程规划入口",
+        "stack": [2, 3, -4, 1]
+      },
+      {
+        "file": "plan.webp",
+        "label": "九步行程向导 · 选择日期",
+        "stack": [32, 58, 4, 2]
+      },
+      {
+        "file": "wh.webp",
+        "label": "认识武汉 · 城市概览与资料来源",
+        "stack": [31, 2, 3, 3]
+      }
+    ]
+  },
+  "bielanwei": {
+    "directory": "bielanwei",
+    "kind": "截图",
+    "layout": "phones",
+    "images": [
+      {
+        "file": "film.webp",
+        "label": "别烂尾 · 开始放映",
+        "stack": [18, 16, 1, 3]
+      },
+      {
+        "file": "library.webp",
+        "label": "片库 · 四部剧的分集评分曲线",
+        "stack": [0, 1, -4, 1]
+      },
+      {
+        "file": "game3.webp",
+        "label": "绝命毒师 · 第一季赛道",
+        "stack": [37, 29, 4, 2]
       }
     ]
   },

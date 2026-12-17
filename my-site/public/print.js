@@ -14,12 +14,15 @@ const { sin, cos, PI, abs, sqrt } = Math;
 const series = [
   ['&', 'Creative coding', 'Aa', 'Inter Tight', 'Design'],
   ['V', 'Market data', 'ETH', 'Ethereum', 'Fingerprint'],
-  ['ρ', 'Correlation', 'β', 'Factor model', 'Returns'],
+  ['ρ', 'Weekly factors', 'β', 'Factor model', 'Returns'],
+  ['§', 'Jurisdictions', '84', 'Regulations', 'Globe'],
+  ['T', 'Wuhan guide', 'AI', 'Itinerary', 'Travel'],
   ['S', 'Scent notes', '03', 'Fragrance', 'Diffusion'],
   ['M', 'Film index', '24', 'Frames / sec', 'Cinema'],
   ['J', 'Timetable', 'A+', 'Course plan', 'Semester'],
   ['Q', 'Panel data', 'FE', 'Fixed effects', 'Network'],
   ['Δ', 'Output', '21', 'Vehicle models', 'Forecast'],
+  ['F', 'Episode ratings', '203', 'Episodes', 'Cinema'],
   ['7', 'Visual novel', '04', 'Endings', 'Harbor'],
   ['@', 'Contacts', 'Cc', 'Mail', 'Social'],
 ];
@@ -43,43 +46,52 @@ function circle(ctx, x, y, r, color) {
 function motif(issue, x, y) {
   const a = abs(x),
     b = abs(y);
-  switch (issue) {
-    case 1: {
+  switch (series[issue][0]) {
+    case 'V': {
       const r = Math.hypot(x * 1.1, y),
         theta = Math.atan2(y, x);
       return r < 0.97 && cos(r * 37 + 0.9 * sin(theta * 3)) > 0.02 && cos(theta + 0.65 + r * 3) < 0.88;
     }
-    case 2: {
+    case 'ρ': {
       if (Math.max(a, b) >= 0.96) return 0;
       const j = (x + 0.96) / 0.24,
         k = (y + 0.96) / 0.24;
       return j % 1 < 0.9 && k % 1 < 0.9 ? 0.15 + 0.85 * sqrt(abs(matrix[Math.floor(j)][Math.floor(k)])) : 0;
     }
-    case 3:
+    case '§': {
+      const r = Math.hypot(x, y);
+      return r < 0.94 && (r > 0.85 || a < 0.05 || abs(Math.hypot(x * 1.9, y) - 0.9) < 0.07 ||
+        b < 0.05 || abs(b - 0.46) < 0.05);
+    }
+    case 'T': {
+      const r = Math.hypot(x, y + 0.29);
+      return (r < 0.62 && r > 0.24) || (y > -0.06 && a < (0.94 - y) * 0.56);
+    }
+    case 'S':
       return (
         (y < -0.26 && Math.hypot(x, Math.min(y + 0.42, 0)) < 0.54) ||
         (y > -0.16 && y < 0.47 && (a < 0.105 || abs(a - 0.3) < 0.105)) ||
         (y > 0.56 && y < 0.92 && a < 0.54)
       );
-    case 4: {
+    case 'M': {
       const u = 0.96 * x - 0.28 * y,
         v = 0.28 * x + 0.96 * y;
       const cutout = abs(v) > 0.39 && abs(v) < 0.52 && abs(u % 0.22) > 0.105;
       const play = u > -0.2 && abs(v) < (0.36 - u) * 0.62;
       return abs(u) < 0.84 && abs(v) < 0.61 && !cutout && !play;
     }
-    case 5: {
+    case 'J': {
       const i = (x + 0.93) / 0.38,
         j = (y + 0.93) / 0.38;
       if (i < 0 || j < 0 || i > 5 || j > 5 || i % 1 > 0.86 || j % 1 > 0.86) return 0;
       return [0.16, 0.52, 1, 0.73, 0.36][(Math.floor(i) * 2 + Math.floor(j) ** 2) % 5];
     }
-    case 6: {
+    case 'Q': {
       const u = abs((x - y) * 0.707),
         v = abs((x + y) * 0.707);
       return abs(Math.hypot(Math.max(abs(u - 0.51) - 0.12, 0), v) - 0.34) < 0.09 || (u < 0.35 && v < 0.085);
     }
-    case 7: {
+    case 'Δ': {
       const trace = [
         274, 283, 272, 292, 283, 269, 257, 244, 226, 305, 304, 324, 289, 314, 327, 330, 332, 343, 325,
       ];
@@ -88,7 +100,11 @@ function motif(issue, x, y) {
       const sample = trace[i] + (trace[i + 1] - trace[i]) * (t - i);
       return abs(y - (sample - 280) / 88) < 0.105;
     }
-    case 8:
+    case 'F': {
+      const d = abs(y - 0.32 * sin(4 * x));
+      return a < 0.96 && d < 0.42 && !(d > 0.22 && d < 0.35 && abs(x % 0.25) < 0.13);
+    }
+    case '7':
       return (
         (y > -0.32 && y < 0.58 && a < 0.19 + y * 0.16) ||
         (abs(y + 0.44) < 0.055 && a < 0.32) ||
@@ -96,7 +112,7 @@ function motif(issue, x, y) {
         (a > 0.27 && a < 0.9 && abs(y + 0.61 + 0.25 * a) < 0.045) ||
         abs(0.79 - y + 0.07 * sin(x * 11)) < 0.055
       );
-    case 9:
+    case '@':
       return a < 0.93 && b < 0.62 && (a > 0.82 || b > 0.52 || abs(y - 0.18 + 0.71 * a) < 0.07);
   }
 }
@@ -226,18 +242,20 @@ function punch(ctx) {
 function picture(ctx, image, issue) {
   const w = image.naturalWidth || image.width,
     h = image.naturalHeight || image.height;
-  const height = (448 * h) / w;
+  const width = Math.min(448, (288 * w) / h);
+  const height = (width * h) / w;
+  const left = (500 - width) / 2;
   ctx.save();
   ctx.filter = 'grayscale(100%) contrast(115%)';
-  ctx.drawImage(image, 26, 192, 448, height);
+  ctx.drawImage(image, left, 192, width, height);
   ctx.restore();
   ctx.strokeStyle = '#bcbcc0';
-  ctx.strokeRect(26, 192, 448, height);
+  ctx.strokeRect(left, 192, width, height);
   const caption = series[issue][1];
   type(ctx, caption, 26, 161, 60, 760);
   line(ctx, 26, 504, 474, 504, 3);
   type(ctx, 'Portfolio', 26, 568, 46, 700);
-  type(ctx, 'Fig. 0' + issue, 345, 568, 27, 650, ink, mono, 126);
+  type(ctx, 'Fig. ' + String(issue).padStart(2, '0'), 345, 568, 27, 650, ink, mono, 126);
 }
 function canvas() {
   return typeof document === 'undefined' ? new OffscreenCanvas(1, 1) : document.createElement('canvas');
@@ -266,7 +284,7 @@ function newsprint(ctx) {
 // The column on the back changes with each project. Keep the source text selectable in the reader.
 function column(ctx, issue, body) {
   const [heading, paragraph] = body;
-  const title = ['', 'WebMCP', 'Factors', 'Perfume', 'Library', 'Courses', 'Word2Vec', 'Output', '7 days'][
+  const title = ['', 'WebMCP', 'Factors', 'Globe', 'Wuhan', 'Perfume', 'Library', 'Courses', 'Word2Vec', 'Output', 'Ratings', '7 days'][
     issue
   ];
   type(ctx, title, 25, 192, 90, 780);
@@ -315,8 +333,8 @@ export function makePrint(issue, title, width, image, body, single = -1) {
       type(ctx, symbol, 250, 518, 518, 760, ink, sans, 452);
     } else if (i === 2) {
       if (image && (image.naturalWidth ?? image.width)) picture(ctx, image, issue);
-      else if (!issue || issue === 2) matrixPrint(ctx);
-      else if (issue === 9) {
+      else if (!issue || symbol === 'ρ') matrixPrint(ctx);
+      else if (symbol === '@') {
         type(ctx, 'GitHub', 24, 214, 105, 770);
         type(ctx, 'YUGOOD515', 26, 280, 44);
         line(ctx, 26, 327, 474, 327, 4);
@@ -331,7 +349,7 @@ export function makePrint(issue, title, width, image, body, single = -1) {
       barcode(ctx, issue);
     } else if (i === 4) {
       engrave(ctx, issue);
-    } else if (issue === 9) {
+    } else if (symbol === '@') {
       type(ctx, 'Mail', 26, 243, 136, 800);
       type(ctx, 'ccpcudati@gmail.com', 26, 325, 37, 600);
       barcode(ctx, issue);

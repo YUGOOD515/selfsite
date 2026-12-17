@@ -169,6 +169,7 @@ function choose(key) {
   for (const btn of groups.children) btn.setAttribute('aria-pressed', String(btn.dataset.key === key));
   const portraits = key === 'galgamePortraits';
   stack.classList.toggle('portraits', portraits);
+  stack.classList.toggle('phones', group.layout === 'phones');
   const maxY = Math.max(1, ...group.images.map((item) => item.stack?.[1] || 0));
   stack.replaceChildren(
     ...group.images.map((item, i) => {
