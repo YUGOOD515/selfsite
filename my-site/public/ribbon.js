@@ -102,11 +102,14 @@ export function createRibbon(sections, cover, motion, paintText) {
   const photos = new Map();
   const pending = new Set();
   const drafts = new Set();
-  const titles = sections.map((p, i) => (i ? p.dataset.name : 'folio.'));
-  const bodies = sections.map((p) => [
-    p.querySelector('h2')?.textContent,
-    p.querySelector('.essay p')?.textContent,
-  ]);
+  const titles = [], bodies = [];
+  function readCopy() {
+    sections.forEach((p, i) => {
+      titles[i] = i ? p.dataset.name : 'folio.';
+      bodies[i] = [p.querySelector('h2')?.textContent, p.querySelector('.essay p')?.textContent];
+    });
+  }
+  readCopy();
   let w,
     h,
     ratio,
@@ -516,6 +519,7 @@ export function createRibbon(sections, cover, motion, paintText) {
   // A system appearance change can arrive mid-turn or with a print enlarged.
   // Keep the current coordinates, drop only the textures and reject stale replies.
   new MutationObserver(() => {
+    readCopy();
     if (!prepared) {
       readPalette();
       return;
@@ -533,7 +537,7 @@ export function createRibbon(sections, cover, motion, paintText) {
     proof.reprint();
     preload();
     repaint();
-  }).observe(document.documentElement, { attributeFilter: ['data-theme'] });
+  }).observe(document.documentElement, { attributeFilter: ['data-theme', 'lang'] });
   inspect.onclick = (e) => {
     if (!topEdge.length || proof.active) return;
     const project = (x, y) => x * axis[1] - y * axis[0];

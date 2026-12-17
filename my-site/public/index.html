@@ -55,12 +55,19 @@
         </svg>
         <span>Portfolio</span>
       </a>
-      <select id="language" aria-label="语言">
-        <option value="zh" lang="zh-CN">中文</option>
-        <option value="en" lang="en">English</option>
-        <option value="ja" lang="ja">日本語</option>
-        <option value="ko" lang="ko">한국어</option>
-      </select>
+      <button id="language" popovertarget="languages">
+        <span>中文</span>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </button>
+      <div popover id="languages" role="radiogroup" aria-label="语言">
+        <label lang="zh-CN"><input type="radio" name="language" value="zh" />中文</label>
+        <label lang="en"><input type="radio" name="language" value="en" />English</label>
+        <label lang="ja"><input type="radio" name="language" value="ja" />日本語</label>
+        <label lang="ko"><input type="radio" name="language" value="ko" />한국어</label>
+      </div>
       <button class="appearance" popovertarget="themes" aria-label="切换外观" title="外观">
         <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <g class="system"><circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M12 3a9 9 0 0 1 0 18z"/></g>
@@ -81,7 +88,7 @@
       <section id="intro" data-name="序言" data-group="数字金融、设计与编程">
         <h1>folio<span>.</span></h1>
         <div class="copy">
-          <h2 lang="en">Digital finance<br />Graphic design<br />Creative coding</h2>
+          <h2>数字金融<br />平面设计<br />创意编程</h2>
           <button class="read">关于我 <i data-icon="arrow-right"></i></button>
         </div>
         <div class="essay">
@@ -265,6 +272,10 @@
       <div class="bar">
         <h2 id="index-title">目录</h2>
         <button class="dismiss" aria-label="关闭目录"><i data-icon="x"></i></button>
+      </div>
+      <div class="index-art" aria-hidden="true">
+        <canvas width="920" height="920"></canvas>
+        <span></span>
       </div>
       <nav aria-label="作品目录"></nav>
     </dialog>

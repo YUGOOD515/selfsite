@@ -2,8 +2,9 @@ import { icon } from './icons.js';
 import { createRibbon } from './ribbon.js';
 import { read, showPanel, cover, warmGallery } from './gallery.js';
 import { localize, t } from './locale.js';
+import { drawIndexArt } from './print.js';
 
-localize();
+localize(refreshLanguage);
 const root = document.documentElement;
 const themes = document.querySelector('#themes');
 const appearance = document.querySelector('.appearance');
@@ -14,19 +15,33 @@ function syncTheme() {
 }
 syncTheme();
 new MutationObserver(syncTheme).observe(root, { attributeFilter: ['data-mode'] });
-if ('showPopover' in themes) {
-  themes.addEventListener('click', (event) => {
-    if (event.target.matches('input:not(:focus-visible)')) themes.hidePopover();
-  });
-  themes.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter') themes.hidePopover();
-  });
-} else {
-  themes.hidden = true;
-  appearance.onclick = () => {
-    const choices = [...themes.querySelectorAll('input')];
-    choices[(choices.findIndex((radio) => radio.checked) + 1) % choices.length].click();
-  };
+const menus = [themes, document.querySelector('#languages')];
+for (const menu of menus) {
+  const trigger = document.querySelector('[popovertarget="' + menu.id + '"]');
+  if ('showPopover' in menu) {
+    const alignMenu = () => {
+      const rect = trigger.getBoundingClientRect();
+      menu.style.setProperty('--anchor', rect.left + rect.width / 2 + 'px');
+    };
+    menu.addEventListener('beforetoggle', (event) => {
+      if (event.newState === 'open') alignMenu();
+    });
+    window.addEventListener('resize', () => {
+      if (menu.matches(':popover-open')) alignMenu();
+    });
+    menu.addEventListener('click', (event) => {
+      if (event.target.matches('input:not(:focus-visible)')) menu.hidePopover();
+    });
+    menu.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') menu.hidePopover();
+    });
+  } else {
+    menu.hidden = true;
+    trigger.onclick = () => {
+      const choices = [...menu.querySelectorAll('input')];
+      choices[(choices.findIndex((radio) => radio.checked) + 1) % choices.length].click();
+    };
+  }
 }
 const pages = [...document.querySelectorAll('main section')];
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -42,7 +57,7 @@ const pageFromHash = () =>
     0,
     pages.findIndex((page) => '#' + page.id === location.hash)
   );
-const inDialog = () => document.querySelector('dialog[open]') || (!themes.hidden && themes.matches(':popover-open'));
+const inDialog = () => document.querySelector('dialog[open]') || menus.some(menu => !menu.hidden && menu.matches(':popover-open'));
 let current = pageFromHash();
 
 document.querySelectorAll('[data-icon]').forEach((node) => node.append(icon(node.dataset.icon)));
@@ -58,6 +73,7 @@ const links = pages.map((section, i) => {
   arrow.append(icon('arrow-right'));
   entry.append(label, desc, arrow);
   nav.append(entry);
+  entry.onpointerenter = entry.onfocus = () => previewIndex(i);
   dots.append(document.createElement('span'));
   entry.onclick = (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey) return;
@@ -86,6 +102,29 @@ const links = pages.map((section, i) => {
   }
   return entry;
 });
+
+const art = directory.querySelector('.index-art');
+function previewIndex(i) {
+  const page = pages[i];
+  drawIndexArt(art.querySelector('canvas'), i);
+  const title = page.querySelector('h2')?.textContent;
+  art.querySelector('span').textContent = page.dataset.gallery
+    ? (title === page.dataset.name ? page.querySelector('.copy p').textContent : title)
+    : page.dataset.group;
+}
+nav.onpointerleave = () => previewIndex(current);
+function refreshLanguage() {
+  syncTheme();
+  pages.forEach((page, i) => {
+    const { name, group, gallery } = page.dataset;
+    page.setAttribute('aria-label', name);
+    links[i].querySelector('b').textContent = name;
+    links[i].querySelector('small').textContent = group;
+    if (gallery) page.querySelector('.read').firstChild.textContent = t('查看作品');
+  });
+  visible = -1;
+  go(current, null, true);
+}
 
 // Input may get many pages ahead of the screen. Only the destination owns the
 // URL and keyboard focus. Titles and pagination follow the same travel as the ink.
@@ -154,7 +193,10 @@ document.querySelector('.brand').onclick = (e) => {
   e.preventDefault();
   jump(0);
 };
-document.querySelector('.directory').onclick = () => showPanel(directory);
+document.querySelector('.directory').onclick = () => {
+  showPanel(directory);
+  previewIndex(current);
+};
 next.onclick = () => {
   if (current < pages.length - 1) go(current + 1, 'push');
   else if (arrived && visible === current) jump(0);
@@ -169,7 +211,7 @@ window.addEventListener('hashchange', () => {
   go(i, null);
 });
 window.addEventListener('keydown', (e) => {
-  if (e.target.id === 'language' || inDialog() || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+  if (inDialog() || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
   const direction = { ArrowDown: 1, ArrowRight: 1, PageDown: 1, ArrowUp: -1, ArrowLeft: -1, PageUp: -1 }[
     e.key
   ];

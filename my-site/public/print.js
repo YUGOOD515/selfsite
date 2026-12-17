@@ -116,7 +116,7 @@ function motif(issue, x, y) {
       return a < 0.93 && b < 0.62 && (a > 0.82 || b > 0.52 || abs(y - 0.18 + 0.71 * a) < 0.07);
   }
 }
-function halftone(ctx, issue) {
+function halftone(ctx, issue, color = ink) {
   // Sample an illuminated, rippled torus in oblique view. Radius controls ink coverage.
   for (let i = -23; i <= 23; i++) {
     for (let j = -23; j <= 23; j++) {
@@ -134,9 +134,19 @@ function halftone(ctx, issue) {
         : abs(d) < 1
           ? 1.1 + 4.6 * shade
           : 0.66;
-      circle(ctx, 250 + 9.5 * i, 350 + 9.5 * j, radius, ink);
+      circle(ctx, 250 + 9.5 * i, 350 + 9.5 * j, radius, color);
     }
   }
+}
+
+export function drawIndexArt(canvas, issue) {
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.save();
+  ctx.scale(canvas.width / 460, canvas.height / 460);
+  ctx.translate(-20, -120);
+  halftone(ctx, issue, getComputedStyle(canvas).color);
+  ctx.restore();
 }
 
 function engrave(ctx, issue) {
