@@ -29,11 +29,14 @@ const cuts = [
   [0.88, 0.78, 0.86, 0.76, 0.97, 0.83],
   [0.62, 0.95, 0.56, 0.75, 0.92, 0.9],
   [0.98, 0.97, 0.67, 0.64, 0.8, 0.76],
+  [0.65, 0.78, 0.95, 0.83, 0.67, 0.92],
+  [0.89, 0.69, 0.57, 0.82, 0.93, 0.76],
   [0.9, 0.96, 0.48, 0.59, 0.98, 1.04],
   [0.55, 0.83, 0.6, 0.78, 0.56, 0.85],
   [0.95, 0.68, 0.72, 0.89, 0.69, 0.96],
   [0.75, 0.87, 0.57, 0.89, 0.62, 0.94],
   [0.57, 0.65, 0.7, 0.83, 0.87, 1.01],
+  [0.78, 0.92, 0.58, 0.77, 0.64, 0.95],
   [1.03, 0.78, 0.65, 0.62, 0.88, 0.91],
   [0.75, 0.6, 0.55, 0.58, 0.76, 0.83],
 ];
@@ -99,11 +102,14 @@ export function createRibbon(sections, cover, motion, paintText) {
   const photos = new Map();
   const pending = new Set();
   const drafts = new Set();
-  const titles = sections.map((p, i) => (i ? p.dataset.name : 'folio.'));
-  const bodies = sections.map((p) => [
-    p.querySelector('h2')?.textContent,
-    p.querySelector('.essay p')?.textContent,
-  ]);
+  const titles = [], bodies = [];
+  function readCopy() {
+    sections.forEach((p, i) => {
+      titles[i] = i ? p.dataset.name : 'folio.';
+      bodies[i] = [p.querySelector('h2')?.textContent, p.querySelector('.essay p')?.textContent];
+    });
+  }
+  readCopy();
   let w,
     h,
     ratio,
@@ -513,6 +519,7 @@ export function createRibbon(sections, cover, motion, paintText) {
   // A system appearance change can arrive mid-turn or with a print enlarged.
   // Keep the current coordinates, drop only the textures and reject stale replies.
   new MutationObserver(() => {
+    readCopy();
     if (!prepared) {
       readPalette();
       return;
@@ -530,7 +537,7 @@ export function createRibbon(sections, cover, motion, paintText) {
     proof.reprint();
     preload();
     repaint();
-  }).observe(document.documentElement, { attributeFilter: ['data-theme'] });
+  }).observe(document.documentElement, { attributeFilter: ['data-theme', 'lang'] });
   inspect.onclick = (e) => {
     if (!topEdge.length || proof.active) return;
     const project = (x, y) => x * axis[1] - y * axis[0];

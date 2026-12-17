@@ -1,4 +1,5 @@
 import { createRoll } from './roll.js';
+import { t } from './locale.js';
 
 // The dialog captures input. The projected ribbon moves from its original
 // six folds onto one cylinder and returns to the same outline on close.
@@ -55,7 +56,7 @@ export function createProof({ motion, repaint, title, requestPrint }) {
     prepare(fold);
     prepare(fold + 1);
     prepare(fold - 1);
-    surface.setAttribute('aria-label', title(page) + '，第 ' + (fold + 1) + ' 折，共 6 折');
+    surface.setAttribute('aria-label', title(page) + ' · ' + t('第 {n} 折，共 6 折').replace('{n}', fold + 1));
     const active = document.createElement('b');
     active.textContent = number(fold + 1);
     label.replaceChildren(active, ' / 06');
@@ -79,7 +80,7 @@ export function createProof({ motion, repaint, title, requestPrint }) {
     speed = 0;
     lastLabel = -1;
     approach = motion.matches ? 1 : 0;
-    dialog.querySelector('.bar span').textContent = title(index) + '　/　纸带印样';
+    dialog.querySelector('.bar span').textContent = title(index) + '　/　' + t('纸带印样');
     dialog.showModal();
     announce();
     repaint();
