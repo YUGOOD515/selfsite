@@ -26,6 +26,12 @@ npx wrangler dev
 - `catalogue.js` 按本机已有素材记录画廊顺序、文件名、替代文字和图表来源。每组首图也是印刷封面。更换素材时同步修改清单，生成同名缩略图。原图和缩略图均放在 `my-site/public/assets/`。
 - 英文显示字体 Inter Tight 与 Lucide 图标均由本地 `vendor/` 提供，授权文件位于同一目录。旧版 ASCII 动画和滚动模块已退出页面加载路径。
 
+### 多语言
+
+默认中文。右上角可切换 English、日本語、한국어，选择会存入本机的 `folio.lang`。分享链接可用 `?lang=en#moviedb`，网址中的 `zh`、`en`、`ja`、`ko` 优先于本机选择。
+
+中文原文在 `index.html` 和 `catalogue.js`。各章节译文在 `projects.js`，按章节 ID 对应。界面、图注、无障碍文案在 `messages.js`，用中文原文作键，依次对应英、日、韩。修改中文时同步更新键。作品名、角色名和截图保留原貌。
+
 ### 素材维护
 
 新增作品时，保持 `index.html` 的章节、`print.js` 的印样与背面标题、`ribbon.js` 的折角顺序一致。竖屏游戏截图沿用 `catalogue.js` 中别烂尾的 `layout: "phones"`，原始画幅为 432 × 850。

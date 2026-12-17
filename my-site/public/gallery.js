@@ -1,4 +1,5 @@
 import { catalogue } from './catalogue.js';
+import { t } from './locale.js';
 import { icon } from './icons.js';
 
 const reader = document.querySelector('#reader');
@@ -115,11 +116,11 @@ function select(i) {
   index = (i + count) % count;
   const card = stack.children[index];
   const item = group.images[index];
-  const label = index + 1 + ' / ' + count + '　' + item.label;
+  const label = index + 1 + ' / ' + count + '　' + t(item.label);
   const opening = !zoom.open;
   const preview = card.querySelector('img').cloneNode();
   const original = new Image();
-  original.alt = item.label;
+  original.alt = t(item.label);
   original.src = url(group, item);
   caption.textContent = label;
   pan.classList.remove('large');
@@ -135,7 +136,7 @@ function select(i) {
   }
   pan.style.setProperty('--natural', Math.max(innerWidth * 1.75, 960) + 'px');
   const timer = setTimeout(() => {
-    if (token === request) caption.textContent = '正在加载原图…';
+    if (token === request) caption.textContent = t('正在加载原图…');
   }, 400);
   original
     .decode()
@@ -148,14 +149,14 @@ function select(i) {
     .catch(() => {
       if (token !== request) return;
       caption.textContent = preview.naturalWidth
-        ? '原图未载入，当前显示预览。'
-        : '图片未载入，请切换后重试。';
+        ? t('原图未载入，当前显示预览。')
+        : t('图片未载入，请切换后重试。');
     })
     .finally(() => clearTimeout(timer));
   sources.replaceChildren();
   for (const source of item.sources || []) {
     const link = document.createElement('a');
-    link.textContent = source.label;
+    link.textContent = t(source.label);
     link.href = source.href;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
@@ -176,7 +177,7 @@ function choose(key) {
       const button = document.createElement('button'),
         image = new Image();
       button.className = 'shot-card';
-      button.setAttribute('aria-label', '放大查看' + item.label);
+      button.setAttribute('aria-label', t('放大查看') + ' · ' + t(item.label));
       button.setAttribute('aria-haspopup', 'dialog');
       if (!portraits) {
         const [x, y, deg, z] = item.stack || [8 + i * 2, 3 + i * 4, 0, i + 1];
@@ -185,7 +186,7 @@ function choose(key) {
         button.style.setProperty('--angle', deg + 'deg');
         button.style.setProperty('--layer', z);
       }
-      image.alt = item.label;
+      image.alt = t(item.label);
       image.decoding = 'async';
       image.classList.add('loading');
       image.src = url(group, item, true);
@@ -215,7 +216,7 @@ export function read(section) {
   const { name, gallery } = section.dataset;
   const about = !gallery;
   reader.classList.toggle('about', about);
-  reader.querySelector('#reader-title').textContent = about ? '关于我' : name;
+  reader.querySelector('#reader-title').textContent = about ? t('关于我') : name;
   const text = reader.querySelector('.summary');
   text.replaceChildren();
   if (!about) {
@@ -239,7 +240,7 @@ export function read(section) {
       ['galgamePortraits', '人物立绘'],
     ]) {
       const tab = document.createElement('button');
-      tab.textContent = title;
+      tab.textContent = t(title);
       tab.dataset.key = key;
       tab.onclick = () => choose(key);
       groups.append(tab);

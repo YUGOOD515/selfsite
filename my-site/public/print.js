@@ -290,10 +290,24 @@ function column(ctx, issue, body) {
   type(ctx, title, 25, 192, 90, 780);
   type(ctx, heading, 27, 245, 31, 650, ink, sans, 448);
   line(ctx, 26, 276, 474, 276, 4);
-  const chars = Array.from(paragraph);
-  for (let n = 0; n < 7 && chars.length; n++) {
-    type(ctx, chars.splice(0, 18).join(''), 27, 321 + 35 * n, 23, 500, ink, sans, 448);
-  }
+  // Fit the translated copy by measured width. Keep words intact in Latin and Korean text.
+  const words = paragraph.trim().match(/[\p{Script=Latin}\p{Script=Hangul}\d’'%-]+|./gu);
+  let lines;
+  let size = 23;
+  do {
+    ctx.font = '500 ' + size + 'px ' + sans;
+    lines = [''];
+    for (const word of words) {
+      const last = lines.length - 1;
+      if (ctx.measureText(lines[last] + word).width > 438 && !/^[、。！？,.?!」”]/.test(word))
+        lines.push(word.trimStart());
+      else lines[last] += word;
+    }
+    if (lines.length <= 7 || size === 15) break;
+    size--;
+  } while (size >= 15);
+  const spacing = Math.min(35, 210 / Math.max(1, lines.length - 1));
+  lines.forEach((line, n) => type(ctx, line, 27, 321 + spacing * n, size, 500, ink, sans, 448));
   line(ctx, 26, 553, 474, 553, 1);
   type(ctx, 'folio.    /    ' + series[issue][1], 26, 588, 22, 650, ink, mono);
 }

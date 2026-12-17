@@ -1,14 +1,16 @@
 import { icon } from './icons.js';
 import { createRibbon } from './ribbon.js';
 import { read, showPanel, cover, warmGallery } from './gallery.js';
+import { localize, t } from './locale.js';
 
+localize();
 const root = document.documentElement;
 const themes = document.querySelector('#themes');
 const appearance = document.querySelector('.appearance');
 function syncTheme() {
   const selected = themes.querySelector(`[value="${root.dataset.mode}"]`);
   selected.checked = true;
-  appearance.setAttribute('aria-label', '切换外观，当前' + selected.parentElement.textContent);
+  appearance.setAttribute('aria-label', t('外观') + ' · ' + selected.parentElement.textContent);
 }
 syncTheme();
 new MutationObserver(syncTheme).observe(root, { attributeFilter: ['data-mode'] });
@@ -73,7 +75,7 @@ const links = pages.map((section, i) => {
     button.className = 'read';
     const i = document.createElement('i');
     i.append(icon('arrow-right'));
-    button.append('查看作品', i);
+    button.append(t('查看作品'), i);
     section.querySelector('.copy').append(button);
   }
   const open = section.querySelector('.read');
@@ -100,7 +102,7 @@ const paintText = (position, speed) => {
     visible = nearest;
     dots.children[nearest].classList.add('active');
     number.textContent = pad(nearest + 1) + ' / ' + pad(pages.length);
-    nextName.textContent = nearest === pages.length - 1 ? '回到序言' : pages[nearest + 1].dataset.name;
+    nextName.textContent = nearest === pages.length - 1 ? t('回到序言') : pages[nearest + 1].dataset.name;
   }
   const fade = Math.min(1, Math.abs(speed) / 5.8);
   for (let i = 0; i < pages.length; i++) {
@@ -135,9 +137,9 @@ function go(i, historyMode = 'replace', instant = false) {
   });
   const hash = '#' + page.id;
   if (historyMode && hash !== location.hash) history[historyMode + 'State'](null, '', hash);
-  number.setAttribute('aria-label', '第 ' + (i + 1) + ' 页，' + page.dataset.name);
+  number.setAttribute('aria-label', t('第 {n} 页').replace('{n}', i + 1) + ' · ' + page.dataset.name);
   previous.disabled = i === 0;
-  document.title = (i === 0 ? '个人作品集' : page.dataset.name) + ' / folio.';
+  document.title = (i === 0 ? t('个人作品集') : page.dataset.name) + ' / folio.';
   seek(i, instant);
   if (focused) next.focus({ preventScroll: true });
 }
@@ -167,7 +169,7 @@ window.addEventListener('hashchange', () => {
   go(i, null);
 });
 window.addEventListener('keydown', (e) => {
-  if (inDialog() || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+  if (e.target.id === 'language' || inDialog() || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
   const direction = { ArrowDown: 1, ArrowRight: 1, PageDown: 1, ArrowUp: -1, ArrowLeft: -1, PageUp: -1 }[
     e.key
   ];

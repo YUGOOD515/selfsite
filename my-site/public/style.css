@@ -36,6 +36,15 @@
   font-variant-numeric: tabular-nums;
   -webkit-text-size-adjust: 100%;
 }
+:root:lang(ja) {
+  font-family: 'Inter Tight', 'Hiragino Sans', 'Yu Gothic UI', Meiryo, sans-serif;
+  line-break: strict;
+}
+:root:lang(ko) {
+  font-family: 'Inter Tight', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
 :root[data-theme='dark'] {
   color-scheme: dark;
   --paper: #111114;
@@ -130,8 +139,21 @@ footer {
   width: 1.55em;
   height: 1.45em;
 }
-.appearance {
+#language {
   margin-left: auto;
+  margin-right: clamp(4px, 0.8vw, 16px);
+  color: inherit;
+  font: inherit;
+  field-sizing: content;
+  border: 0;
+  background: var(--paper);
+  min-height: 44px;
+  cursor: pointer;
+}
+#language:hover {
+  color: var(--link);
+}
+.appearance {
   margin-right: clamp(8px, 1.3vw, 24px);
 }
 .appearance svg {
@@ -197,7 +219,7 @@ html:not(.ready) section {
   padding: 2rem 0;
   border-top: 1px solid var(--line);
 }
-html:not(.ready) :is(footer, .model, .read, .directory, .appearance) {
+html:not(.ready) :is(footer, .model, .read, .directory, .appearance, #language) {
   display: none;
 }
 html:not(.ready) h1 {
@@ -892,6 +914,11 @@ dialog[open] {
   }
   #reader .bar {
     flex: none;
+  }
+}
+@media (max-width: 380px) {
+  .brand span {
+    display: none;
   }
 }
 @media (max-width: 650px) {
