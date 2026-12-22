@@ -14,17 +14,19 @@ npx wrangler dev
 
 ## 作品展示页
 
-网页有序言、十一个项目与联系页。可用滚轮、方向键、翻页按钮和触摸滑动换页。右上角目录支持直达任一作品，网址保留项目锚点。开启系统减少动态效果后会直接切换。
+主页是一整版可拖动的邮票，每张对应一件作品。点一张，它沿齿孔掀起成为背板，剪纸从里面立起来。「查看作品」把场景里的那条纸带展开成长卷，收起时按原路返回。滚轮、方向键、拖动、触摸、浏览器前进后退都可用。
 
-默认跟随系统外观。右上角的外观按钮可选择跟随系统、浅色或深色。浏览器在本地用 `folio.theme` 保存选择，同一站点的标签页会同步。切换外观时，纸带按新配色重新绘制，当前作品和折页位置保持不变。画廊保留原图颜色。
+网址：`#moviedb` 打开作品，`#moviedb/more` 打开长卷，`#about` 打开关于我（旧的 `#contact` 仍可用）。没有 WebGL 2 或脚本时，页面直接显示文字版。
 
-- `app.js` 处理页码、历史记录、键盘和触摸。「查看作品」打开左侧文字和右侧叠放图片，小屏采用上下布局。悬停或用键盘聚焦可将图片置顶。点击打开原图，再点一次放大细节。支持方向键、滑动换图和 Escape 逐层返回。
-- `gallery.js` 在项目停留后低优先级预载当前组的其余缩略图，跳过快速掠过的项目和浏览器标记为节省流量的连接。小屏画廊按正文下方的剩余空间缩放，长内容仍可滚动。
-- `ribbon.js` 用三维折线与纸宽方向生成纸面，沿折痕加密采样，正交投影到 Canvas。纸带、标题与页码共用连续的翻页位置。连点只更新目的页，途中可以反向。快速经过的页面使用小尺寸印样，停下后恢复高清。鼠标经过会微调视角。
-- `proof.js` 将整条印样从折叠状态推近，绕在同一个圆柱面上。文字、图案和打孔随纸面转动，两侧逐渐淡出。`roll.js` 用 WebGL 2 绘制曲面，无法使用时由 Canvas 2D 绘制。拖动纸面、点相邻印样、横滑触控板或按左右键换折。松开后按速度和距离吸附，关闭时回到原项目。
-- `print.js` 绘制印刷版面，`press.js` 在支持模块 Worker 和 OffscreenCanvas 的浏览器中预制相邻印样和高清折页。玫粉、深粉及等宽字体由 `style.css` 中的变量控制。
-- `catalogue.js` 按本机已有素材记录画廊顺序、文件名、替代文字和图表来源。每组首图也是印刷封面。更换素材时同步修改清单，生成同名缩略图。原图和缩略图均放在 `my-site/public/assets/`。
-- 英文显示字体 Inter Tight 与 Lucide 图标均由本地 `vendor/` 提供，授权文件位于同一目录。旧版 ASCII 动画和滚动模块已退出页面加载路径。
+外观默认跟随系统，点右上角按钮切换；选择与系统一致时恢复跟随，否则存入 `folio.theme`。开启系统的减少动态效果后，切换立即完成，造型静止。
+
+- `main.js` 决定当前状态、镜头、票版和书页的动作，并处理输入与网址。快速连按只更新目的地。
+- `engine.js` 是 WebGL 2 渲染：一个镜头、一束光、一张阴影贴图。持续掉帧时降低分辨率，主页静止时停止绘制。
+- `scenes.js` 定义每件作品的剪纸和纸带造型。`strip.js` 印制长卷并计算它在造型与平展之间的形状，截图印在同一条纸带上。
+- `sheet.js` 决定邮票的位置、大小、画面和作品顺序，也印制背板与地面。`paper.js`、`motif.js` 提供网点、齿孔、邮戳和图案。
+- `words.js` 读取文案、切换语言并逐字过渡。`menu.js`、`cities.js` 是语言菜单和外观按钮。`zoom.js` 是原图查看。
+- `catalogue.js` 记录图片顺序、文件名、宽高比 `ratio`、替代文字和来源。
+- 逐字过渡改编自 UI Library 的 Language menu（MIT），许可文件见 `vendor/uilibrary-LICENSE.txt`。
 
 ### 多语言
 
@@ -34,7 +36,7 @@ npx wrangler dev
 
 ### 素材维护
 
-新增作品时，保持 `index.html` 的章节、`print.js` 的印样与背面标题、`ribbon.js` 的折角顺序一致。竖屏游戏截图沿用 `catalogue.js` 中别烂尾的 `layout: "phones"`，原始画幅为 432 × 850。
+新增作品时，在 `index.html` 的 `#source` 加一节文案，在 `sheet.js` 的 `PLAN` 与 `ORDER`、`scenes.js` 的 `stages`、`strip.js` 的 `KEY` 与 `FACTS` 各加一项，并补上译文。`catalogue.js` 里每张图都要填 `ratio`（宽除以高）。
 
 汽车研究的第一张图更新后，在能加载 Playwright 和 Chromium 的环境里运行 `node scripts/build_chart_cover.cjs`，生成纸带专用的 `assets/thumbs/autoResearch/figure-01.webp`。缺少缩略图时纸带会回退到 SVG，详情页始终使用 SVG 原图。
 
@@ -74,7 +76,7 @@ my-site/public 是作品展示网站，包含项目介绍、图表与图片放�
 
 ### 归档分工
 
-**GitHub：** my-site 中 HTML / CSS / JavaScript、Wrangler 配置、依赖锁文件、scripts 和 docs，保留 Lucide 许可证。
+**GitHub：** my-site 中 HTML / CSS / JavaScript、Wrangler 配置、依赖锁文件、scripts 和 docs，保留 Inter Tight 与 uilibrary 许可证。
 
 **夸克网盘：** 审核后的 my-site/public/assets/ 可作必需配套素材包；assets-source/ 原图、证书、照片另作私人备份，检查展示与再分发权限后再选入分享包。
 

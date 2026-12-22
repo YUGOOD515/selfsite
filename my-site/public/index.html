@@ -1,42 +1,21 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="js">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="theme-color" content="#f6f6f7" />
     <meta name="color-scheme" content="light dark" />
     <script>
-      // Resolve the saved choice before the stylesheet paints the first frame.
+      // Resolve the look before the first frame is painted.
       (() => {
-        const system = matchMedia('(prefers-color-scheme: dark)');
-        const root = document.documentElement;
-        const bar = document.querySelector('meta[name="theme-color"]');
-        function apply(choice) {
-          const mode = choice === 'light' || choice === 'dark' ? choice : 'system';
-          const dark = mode === 'system' ? system.matches : mode === 'dark';
-          if (root.dataset.mode !== mode) root.dataset.mode = mode;
-          const theme = dark ? 'dark' : 'light';
-          if (root.dataset.theme !== theme) root.dataset.theme = theme;
-          bar.content = dark ? '#111114' : '#f6f6f7';
-        }
-        let saved;
-        try { saved = localStorage.getItem('folio.theme'); } catch {}
-        apply(saved);
-        system.addEventListener('change', () => apply(root.dataset.mode));
-        window.addEventListener('storage', (event) => {
-          if (event.key === 'folio.theme' || event.key === null) apply(event.newValue);
-        });
-        document.addEventListener('change', (event) => {
-          if (!event.target.matches('#themes input')) return;
-          apply(event.target.value);
-          try { localStorage.setItem('folio.theme', root.dataset.mode); } catch {}
-        });
+        let own;
+        try { own = localStorage.getItem('folio.theme'); } catch {}
+        const dark = own === 'dark' || (own !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        document.querySelector('meta[name="theme-color"]').content = dark ? '#111114' : '#f6f6f7';
       })();
     </script>
-    <meta
-      name="description"
-      content="数字金融、产品设计与创意编程作品集。十一项作品，涵盖金融研究、AI 应用、品牌体验与独立游戏。"
-    />
+    <meta name="description" content="数字金融、产品设计与创意编程作品集。十一项作品，涵盖金融研究、AI 应用、品牌体验与独立游戏。" />
     <title>folio. / 个人作品集</title>
     <link
       rel="icon"
@@ -44,61 +23,106 @@
     />
     <link rel="preload" as="font" href="vendor/inter-tight.woff2" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="style.css" />
-    <script type="module" src="app.js"></script>
+    <noscript><style>.ui, #stage { display: none !important; } #source { display: block !important; } body { overflow: auto !important; }</style></noscript>
+    <script type="module" src="main.js"></script>
   </head>
   <body>
-    <header class="mast">
-      <a class="brand" href="#intro" aria-label="作品集首页">
-        <svg width="38" height="32" viewBox="0 0 38 32" aria-hidden="true">
-          <path fill="var(--accent)" d="M1 7 13 1 25 7 37 1V25L25 31 13 25 1 31Z" />
-          <path fill="var(--deep)" d="M13 1 25 7V31L13 25Z" />
-        </svg>
-        <span>Portfolio</span>
+    <canvas id="stage" aria-hidden="true"></canvas>
+    <header class="top ui">
+      <a class="brand" href="./" data-label="作品集首页">
+        <svg viewBox="0 0 38 32" aria-hidden="true"><path fill="var(--rose)" d="M1 7 13 1 25 7 37 1V25L25 31 13 25 1 31Z" /><path fill="var(--deep)" d="M13 1 25 7V31L13 25Z" /></svg>
+        <span>folio<b>.</b></span>
       </a>
-      <button id="language" popovertarget="languages">
+      <button id="all" inert><span data-t>全部作品</span></button>
+      <button id="language" aria-haspopup="menu" aria-controls="languages" aria-expanded="false">
         <span>中文</span>
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-          stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="m6 9 6 6 6-6" />
-        </svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7" /></svg>
       </button>
-      <div popover id="languages" role="radiogroup" aria-label="语言">
-        <label lang="zh-CN"><input type="radio" name="language" value="zh" />中文</label>
-        <label lang="en"><input type="radio" name="language" value="en" />English</label>
-        <label lang="ja"><input type="radio" name="language" value="ja" />日本語</label>
-        <label lang="ko"><input type="radio" name="language" value="ko" />한국어</label>
-      </div>
-      <button class="appearance" popovertarget="themes" aria-label="切换外观" title="外观">
-        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <g class="system"><circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M12 3a9 9 0 0 1 0 18z"/></g>
-          <g class="light"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></g>
-          <path class="dark" d="M20.9 13A9 9 0 1 1 11 3.1 7.5 7.5 0 0 0 20.9 13Z"/>
+      <button id="theme">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <defs><mask id="moon"><rect width="24" height="24" fill="#fff" /><circle class="bite" cx="17" cy="8" r="7" fill="#000" /></mask></defs>
+          <path class="rays" d="M12 1v2M12 21v2M1 12h2M21 12h2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4" />
+          <circle class="sun" cx="12" cy="12" r="6.4" mask="url(#moon)" />
         </svg>
-      </button>
-      <div popover id="themes" role="radiogroup" aria-label="外观">
-        <label><input type="radio" name="theme" value="system" />跟随系统</label>
-        <label><input type="radio" name="theme" value="light" />浅色</label>
-        <label><input type="radio" name="theme" value="dark" />深色</label>
-      </div>
-      <button class="directory" aria-haspopup="dialog" aria-controls="index">
-        目录 <i data-icon="list"></i>
       </button>
     </header>
-    <main aria-label="作品集">
-      <section id="intro" data-name="序言" data-group="数字金融、设计与编程">
-        <h1>folio<span>.</span></h1>
+    <div id="languages" class="ui">
+      <div class="city" aria-hidden="true"></div>
+      <ul role="menu"><li class="hover" role="none"></li></ul>
+    </div>
+
+    <div class="intro ui">
+      <h1 lang="en">folio<b>.</b></h1>
+      <p class="roles"><span data-t>数字金融</span><span data-t>平面设计</span><span data-t>创意编程</span></p>
+      <button class="about-me link"><span data-t>关于我</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+      <nav data-label="作品目录"></nav>
+    </div>
+
+    <section class="plate ui" inert>
+      <div class="says">
+        <h2></h2>
+        <p></p>
+      </div>
+      <button class="view link"><span data-t>查看作品</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+      <div class="turns">
+        <button class="back" data-label="上一件作品"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+        <button class="forward" data-label="下一件作品"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+      </div>
+    </section>
+
+    <section class="info ui" inert>
+      <div class="under">
+        <span class="caption" aria-live="polite"></span>
+        <span class="credits"></span>
+        <span class="groups" role="group" data-label="图片分类"></span>
+      </div>
+      <div class="who">
+        <h2 class="name"></h2>
+        <h3 class="title"></h3>
+        <p class="line"></p>
+      </div>
+      <div class="story"><p></p><p></p></div>
+      <div class="deeds">
+        <div class="links"></div>
+        <div class="turns">
+          <button class="back" data-label="上一件作品"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+          <button class="forward" data-label="下一件作品"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+          <button class="close"><span data-t>收起</span></button>
+        </div>
+      </div>
+      <ul class="list" data-label="作品图"></ul>
+    </section>
+
+    <template id="arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7m-8 0h8v8" /></svg></template>
+
+    <dialog id="zoom" class="ui" data-label="原图">
+      <span class="caption" aria-live="polite"></span>
+      <button class="dismiss"><span data-t>收起</span></button>
+      <div class="pan"></div>
+      <div class="legend">
+        <button class="back" data-label="上一张"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+        <div class="sources"></div>
+        <button class="forward" data-label="下一张"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+      </div>
+    </dialog>
+
+    <!-- The copy. Scripts read it from here; without them it is the page. -->
+    <main id="source" aria-label="作品集">
+      <section id="intro" data-group="数字金融、设计与编程">
+        <h1 lang="en">folio.</h1>
         <div class="copy">
           <h2>数字金融<br />平面设计<br />创意编程</h2>
-          <button class="read">关于我 <i data-icon="arrow-right"></i></button>
         </div>
         <div class="essay">
           <p>我在中南财经政法大学读数字金融。我喜欢把数据做成能动手探索的东西，比如一颗可以查法规的地球，或是一条由剧集评分铺成的赛道。</p>
           <p>做产品时，我负责交互、架构和关键取舍，和 AI 一起把想法做成能用的工具和游戏。</p>
-          <a href="mailto:ccpcudati@gmail.com">ccpcudati@gmail.com <i data-icon="arrow-right"></i></a>
+          <a href="mailto:ccpcudati@gmail.com">ccpcudati@gmail.com</a>
+          <a href="https://github.com/YUGOOD515">GitHub · YUGOOD515</a>
+          <a href="https://x.com/jvvvvb0">X · @jvvvvb0</a>
         </div>
       </section>
-      <section id="verdant" data-name="VERDANT" data-gallery="verdant" data-group="Web3 · 黑客松">
-        <h1>VERDANT</h1>
+      <section id="verdant" data-award data-gallery="verdant" data-group="Web3 · 黑客松">
+        <h1 lang="en">VERDANT</h1>
         <div class="copy">
           <h2>加密货币数字指纹</h2>
           <p>Hackathon S1 &amp; ETH Wuhan 冠军<br />Public Good 赛道优胜</p>
@@ -113,11 +137,11 @@
       </section>
       <section
         id="cryptofactor"
-        data-name="CryptoFactor"
+       
         data-gallery="cryptoFactor"
         data-group="数据研究 · 全栈"
       >
-        <h1>CryptoFactor</h1>
+        <h1 lang="en">CryptoFactor</h1>
         <div class="copy">
           <h2>加密货币因子库</h2>
           <p>从四篇论文到八条周度因子序列</p>
@@ -128,8 +152,8 @@
           <a href="https://crypto-factor.ccpcudati.workers.dev/">访问 CryptoFactor</a>
         </div>
       </section>
-      <section id="globe" data-name="Regulation Globe" data-gallery="globe" data-group="金融研究 · 可视化">
-        <h1>Regulation Globe</h1>
+      <section id="globe" data-gallery="globe" data-group="金融研究 · 可视化">
+        <h1 lang="en">Regulation Globe</h1>
         <div class="copy">
           <h2>加密资产监管文件库</h2>
           <p>84 个法域，385 份文件</p>
@@ -139,8 +163,8 @@
           <p>项目组整理的 430 条记录里，同一份文件可能有多个语种或版本。文件库按发布机构和标题合并为 385 个条目，保留各版本的原文链接。</p>
         </div>
       </section>
-      <section id="tuntun" data-name="江城知音 · 豚豚" data-gallery="tuntun" data-group="AI 产品 · SAIG">
-        <h1>TunTun</h1>
+      <section id="tuntun" data-gallery="tuntun" data-group="AI 产品 · SAIG">
+        <h1 lang="en">TunTun</h1>
         <div class="copy">
           <h2>江城知音 · 豚豚</h2>
           <p>武汉城市 AI 接待员</p>
@@ -151,12 +175,12 @@
         </div>
       </section>
       <section
-        id="scent-dialogue"
-        data-name="Scent Dialogue"
+        id="scent-dialogue" data-award
+       
         data-gallery="scentDialogue"
         data-group="品牌体验设计"
       >
-        <h1>Scent Dialogue</h1>
+        <h1 lang="en">Scent Dialogue</h1>
         <div class="copy">
           <h2>跨文化香氛体验设计</h2>
           <p>L’Oréal BrandStorm 2026 中国赛区 Top 200</p>
@@ -166,8 +190,8 @@
           <p>通过 NFC 或二维码连接香气日记、搭配建议和社区地图，记录同一种香气在不同文化中的记忆。</p>
         </div>
       </section>
-      <section id="moviedb" data-name="MovieDB" data-gallery="movieDB" data-group="全栈 · 个人工具">
-        <h1>MovieDB</h1>
+      <section id="moviedb" data-gallery="movieDB" data-group="全栈 · 个人工具">
+        <h1 lang="en">MovieDB</h1>
         <div class="copy">
           <h2>私人影视资料库</h2>
           <p>跨网盘搜索、剧集管理与观看进度</p>
@@ -180,8 +204,8 @@
           <a href="https://readonly-v1.yu2yu2.dpdns.org/">浏览演示站</a>
         </div>
       </section>
-      <section id="studyjourney" data-name="StudyJourney" data-gallery="studyJourney" data-group="产品设计">
-        <h1>StudyJourney</h1>
+      <section id="studyjourney" data-gallery="studyJourney" data-group="产品设计">
+        <h1 lang="en">StudyJourney</h1>
         <div class="copy">
           <h2>学旅 · 课程规划</h2>
           <p>中南财经政法大学培养计划与学分核对</p>
@@ -191,8 +215,8 @@
           <a href="https://study-journey.ccpcudati.workers.dev/">访问学旅</a>
         </div>
       </section>
-      <section id="quantchain" data-name="QuantChain" data-gallery="quantchain" data-group="学术研究">
-        <h1>QuantChain</h1>
+      <section id="quantchain" data-award data-gallery="quantchain" data-group="学术研究">
+        <h1 lang="en">QuantChain</h1>
         <div class="copy">
           <h2>供应链数字化与企业现金持有</h2>
           <p>第十二届「明理杯」大学生创新创业竞赛</p>
@@ -206,11 +230,11 @@
       </section>
       <section
         id="auto-research"
-        data-name="汽车研究"
+       
         data-gallery="autoResearch"
         data-group="数据研究 · NLP"
       >
-        <h1>Auto Research</h1>
+        <h1 lang="en">Auto Research</h1>
         <div class="copy">
           <h2>汽车产量与行业舆情</h2>
           <p>21 个车型的月度产量与计划对照</p>
@@ -220,8 +244,8 @@
           <p>固定车型组覆盖 2024 年 3 月至 2025 年 9 月。图中计划来自企业记录，并非模型预测。</p>
         </div>
       </section>
-      <section id="bielanwei" data-name="别烂尾" data-gallery="bielanwei" data-group="游戏设计 · 数据可视化">
-        <h1>BieLanWei</h1>
+      <section id="bielanwei" data-gallery="bielanwei" data-group="游戏设计 · 数据可视化">
+        <h1 lang="en">BieLanWei</h1>
         <div class="copy">
           <h2>别烂尾</h2>
           <p>四部剧，203 集，一条胶片路</p>
@@ -231,8 +255,8 @@
           <p>到了《权力的游戏》第八季，玩家可以用手指重画评分曲线，再亲自开过自己改写的结局。</p>
         </div>
       </section>
-      <section id="fogharbor" data-name="雾港七日" data-gallery="galgameScenes" data-group="视觉小说">
-        <h1>Fog Harbor</h1>
+      <section id="fogharbor" data-gallery="galgameScenes" data-group="视觉小说">
+        <h1 lang="en">Fog Harbor</h1>
         <div class="copy">
           <h2>雾港七日</h2>
           <p>视觉小说 · 四种结局 · 首轮约 30 分钟</p>
@@ -243,80 +267,6 @@
           </p>
         </div>
       </section>
-      <section id="contact" data-name="联系" data-group="邮件与社交账号">
-        <h1>Contact<span>.</span></h1>
-        <div class="copy contact">
-          <a href="mailto:ccpcudati@gmail.com">ccpcudati@gmail.com</a>
-          <a href="https://github.com/YUGOOD515">GitHub · YUGOOD515</a>
-          <a href="https://x.com/jvvvvb0">X · @jvvvvb0</a>
-        </div>
-      </section>
-      <div class="model">
-        <canvas id="shadow" aria-hidden="true"></canvas>
-        <canvas id="paper" aria-hidden="true"></canvas>
-        <button
-          id="inspect"
-            aria-label="放大查看纸带印样"
-          aria-haspopup="dialog"
-          aria-controls="proof"
-        ></button>
-      </div>
     </main>
-    <footer>
-      <button class="previous" aria-label="上一页"><i data-icon="arrow-right"></i></button>
-      <span class="folio" aria-live="polite"></span>
-      <div class="perfs" aria-hidden="true"></div>
-      <button class="next"><span></span><i data-icon="arrow-right"></i></button>
-    </footer>
-    <dialog id="index" aria-labelledby="index-title">
-      <div class="bar">
-        <h2 id="index-title">目录</h2>
-        <button class="dismiss" aria-label="关闭目录"><i data-icon="x"></i></button>
-      </div>
-      <div class="index-art" aria-hidden="true">
-        <canvas width="920" height="920"></canvas>
-        <span></span>
-      </div>
-      <nav aria-label="作品目录"></nav>
-    </dialog>
-    <dialog id="reader" aria-labelledby="reader-title">
-      <div class="bar">
-        <button class="dismiss" aria-label="关闭详情"><i data-icon="x"></i></button>
-      </div>
-      <div class="spread">
-        <div class="text">
-          <h2 id="reader-title"></h2>
-          <div class="summary"></div>
-        </div>
-        <div class="gallery">
-          <div id="groups" aria-label="图片分类" role="group"></div>
-          <div class="stack" role="group" aria-label="作品图"></div>
-        </div>
-      </div>
-    </dialog>
-    <dialog id="proof" aria-label="纸带印样">
-      <div class="bar">
-        <span aria-live="polite"></span
-        ><button class="dismiss" aria-label="收起印样"><i data-icon="x"></i></button>
-      </div>
-      <div class="proof-body" role="img" aria-label="连续折页"></div>
-      <div class="proof-controls">
-        <button class="back" aria-label="上一折"><i data-icon="arrow-right"></i></button>
-        <span class="proof-count" aria-live="polite" aria-atomic="true"></span>
-        <button class="forward" aria-label="下一折"><i data-icon="arrow-right"></i></button>
-      </div>
-    </dialog>
-    <dialog id="zoom" aria-label="原图">
-      <div class="bar">
-        <span class="caption" aria-live="polite"></span
-        ><button class="dismiss" aria-label="收起原图"><i data-icon="x"></i></button>
-      </div>
-      <div class="pan"></div>
-      <div class="legend">
-        <button class="back" aria-label="上一张"><i data-icon="arrow-right"></i></button>
-        <div class="sources"></div>
-        <button class="forward" aria-label="下一张"><i data-icon="arrow-right"></i></button>
-      </div>
-    </dialog>
   </body>
 </html>
