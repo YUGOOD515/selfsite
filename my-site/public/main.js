@@ -500,8 +500,9 @@ function start() {
     const dark = root.dataset.theme === 'dark', still1 = phase === 'home' && !busy && Object.values(cam).every((s) => abs(s.s) < 0.0008) && abs(tx - mx) + abs(ty - my) < 0.002 && run.b === 1 && !feeding && !strip.dirty && awake <= 0;
     awake--;
     if (!still1) {
-      engine.draw(items, shape, { bg: rgb.paper, shade: dark ? [0, 0, 0] : [0.42, 0.33, 0.39], depth: dark ? 0.7 : 0.5, rose: rgb.rose, back: rgb.rose, soft: phase === 'home' ? 7 : 9 }, [cam.x.v, 0, cam.z.v, phase === 'home' || phase === 'about' ? d * 0.56 : mix(min(d * 0.56, 60), 9.4, st)]);
+      // Before drawing: a change of resolution empties the canvas.
       if (ms < 200) engine.pace(ms);
+      engine.draw(items, shape, { bg: rgb.paper, shade: dark ? [0, 0, 0] : [0.42, 0.33, 0.39], depth: dark ? 0.7 : 0.5, rose: rgb.rose, back: rgb.rose, soft: phase === 'home' ? 7 : 9 }, [cam.x.v, 0, cam.z.v, phase === 'home' || phase === 'about' ? d * 0.56 : mix(min(d * 0.56, 60), 9.4, st)]);
     }
 
     // caption follows the picture in the middle of the window
