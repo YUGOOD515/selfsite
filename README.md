@@ -24,7 +24,7 @@ npx wrangler dev
 - `engine.js` 是 WebGL 2 渲染：一个镜头、一束光、一张阴影贴图。持续掉帧时降低分辨率，主页静止时停止绘制。
 - `scenes.js` 定义每件作品的剪纸和纸带造型。`strip.js` 印制长卷并计算它在造型与平展之间的形状，截图印在同一条纸带上。
 - `sheet.js` 决定邮票的位置、大小、画面和作品顺序，也印制背板与地面。`paper.js`、`motif.js` 提供网点、齿孔、邮戳和图案。
-- `words.js` 读取文案、切换语言并逐字过渡。`menu.js`、`cities.js` 是语言菜单和外观按钮。`zoom.js` 是原图查看。
+- `words.js` 读取文案、切换语言并逐字过渡。`menu.js`、`cities.js` 是右上角的语言与深浅色面板。`zoom.js` 是原图查看。
 - `catalogue.js` 记录图片顺序、文件名、宽高比 `ratio`、替代文字和来源。
 - 逐字过渡改编自 UI Library 的 Language menu（MIT），许可文件见 `vendor/uilibrary-LICENSE.txt`。
 
